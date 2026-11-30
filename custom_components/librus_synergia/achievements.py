@@ -357,20 +357,21 @@ def compute_badges(
     for g, _value in sorted(points, key=lambda gv: (gv[0].add_date or "", gv[0].id)):
         if g.subject_id is None or scales is None:
             continue
-        thresholds = scales.for_subject(g.subject_id)
+        # Not `thresholds`: that one is the grade scale the report-card forecast below needs.
+        scale = scales.for_subject(g.subject_id)
         prefix = by_point_subject[g.subject_id]
         prefix.append(g)
         percentage = point_grades_percentage(prefix)
-        if thresholds is None or percentage is None or len(prefix) < SUBJECT_STAR_MIN_GRADES:
+        if scale is None or percentage is None or len(prefix) < SUBJECT_STAR_MIN_GRADES:
             continue
-        grade = predicted_grade(percentage, thresholds)
+        grade = predicted_grade(percentage, scale)
         if grade >= SUBJECT_STAR_AVERAGE and "subject_star" not in star.earned:
             star.earned["subject_star"] = (g.add_date or "")[:10]
     for subject_id, subject_points in by_point_subject.items():
-        thresholds = scales.for_subject(subject_id) if scales else None
+        scale = scales.for_subject(subject_id) if scales else None
         percentage = point_grades_percentage(subject_points)
-        if thresholds is not None and percentage is not None and len(subject_points) >= SUBJECT_STAR_MIN_GRADES:
-            best_average = max(best_average or 0.0, float(predicted_grade(percentage, thresholds)))
+        if scale is not None and percentage is not None and len(subject_points) >= SUBJECT_STAR_MIN_GRADES:
+            best_average = max(best_average or 0.0, float(predicted_grade(percentage, scale)))
     star.value = best_average
 
     honours = badge("honours", target=HONOURS_AVERAGE, unit="average")

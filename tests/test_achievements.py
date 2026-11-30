@@ -342,3 +342,19 @@ def test_subject_star_from_points_goes_by_date_not_list_order() -> None:
     badges = _badges(data, point_thresholds=_POINT_SCALE)
     assert badges["subject_star"].earned == {"subject_star": "2026-09-13"}
 
+
+
+def test_honours_progress_is_the_report_forecast_with_point_grades() -> None:
+    # A point-graded subject used to leave its percentage scale in place of the
+    # grade thresholds, so the report-card forecast behind the honours progress
+    # came out far too low (a 5.0 forecast showed as 2.29).
+    from custom_components.librus_synergia.forecast import report_average, subject_forecasts
+
+    data = _data(
+        grades=[_grade(1, "5", "2026-09-05"), _grade(2, "6", "2026-09-06")],
+        point_grades=[_point(10 + i, 9, 10, f"2026-09-{11 + i:02d}") for i in range(4)],
+    )
+    expected = report_average(subject_forecasts(data, _TODAY, _THRESHOLDS, point_thresholds=_POINT_SCALE))
+    honours = _badges(data, point_thresholds=_POINT_SCALE)["honours"]
+    assert expected is not None and expected >= 4.75
+    assert honours.value == round(expected, 2)

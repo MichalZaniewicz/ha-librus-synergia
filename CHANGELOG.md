@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **The "Świadectwo z paskiem" badge showed a far too low progress.** Its
+  value is the report-card forecast, but with point-graded subjects the badge
+  code reused the grade-thresholds variable for a subject's percentage scale,
+  so the forecast ran on the wrong scale: a real student with a 5.0 forecast
+  (the Grade forecast sensor) saw 2.29 of 4.75. The badge now uses the grade
+  thresholds, the same as the Grade forecast sensor.
+
 ## 0.12.54
 
 ### Added
