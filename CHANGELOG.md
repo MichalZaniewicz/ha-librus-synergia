@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.56
 
 ### Added
 - **Praise and reprimand counts on the Behaviour notices sensor.** Its state
