@@ -588,6 +588,25 @@ async def test_behaviour_notices_sensor_resolves_category_name(hass) -> None:
     assert state.attributes["recent"][0]["category"] == "Praca na lekcji"
 
 
+async def test_behaviour_notices_sensor_counts_praise_and_reprimands(hass) -> None:
+    """`positive` / `negative` count every notice, not just the five in `recent`."""
+    notes = [
+        {"Id": i, "Text": "Pochwała", "Category": None, "Date": f"2026-09-{10 + i:02d}", "Positive": 1}
+        for i in range(6)
+    ]
+    notes += [
+        {"Id": 20, "Text": "Brak zadania", "Category": None, "Date": "2026-10-01", "Positive": 0},
+        {"Id": 21, "Text": "Informacja", "Category": None, "Date": "2026-10-02", "Positive": 2},
+    ]
+    entry = await setup_integration(hass, build_mock_client(async_get_notes={"Notes": notes}))
+
+    state = hass.states.get(_entity_id(hass, entry, "behaviour_notices"))
+    assert state.state == "8"
+    assert len(state.attributes["recent"]) == 5
+    assert state.attributes["positive"] == 6
+    assert state.attributes["negative"] == 1
+
+
 async def test_unread_announcements_sensor_exposes_recent_details(hass) -> None:
     """`recent` lists the unread notices with id, subject and dates; the
     full text is only in `notices` (it used to be in both, which made this

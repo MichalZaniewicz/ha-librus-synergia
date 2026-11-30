@@ -1791,7 +1791,12 @@ class LibrusBehaviourNoticesSensor(LibrusSensorBase):
             reverse=True,
         )[:5]
         categories = self.coordinator.data.note_categories
+        notes = self.coordinator.data.notes
         return {
+            # `recent` lists only the last few; the counts cover them all, so a
+            # card can tell praise from reprimands (the state counts both).
+            "positive": sum(1 for n in notes if n.sentiment == "positive"),
+            "negative": sum(1 for n in notes if n.sentiment == "negative"),
             "recent": [
                 {
                     "date": n.date,
