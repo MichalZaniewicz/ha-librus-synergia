@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Praise and reprimand counts on the Behaviour notices sensor.** Its state
+  counts every notice and `recent` lists only the last five, so a card could
+  not tell praise from reprimands. The sensor now has `positive` and
+  `negative` attributes counting all notices by their sentiment (a neutral
+  notice counts in neither).
+
 ## 0.12.54
 
 ### Added
