@@ -84,6 +84,7 @@ async def test_point_grades_sensor_and_subject_attributes(hass) -> None:
     subject = hass.states.get(subject_id)
     assert subject.attributes["points_percentage"] == round(100 * 185 / 220, 1)
     assert len(subject.attributes["point_grades"]) == 2
+    assert [g["semester"] for g in subject.attributes["point_grades"]] == [1, 1]
 
 
 async def test_point_grade_comments_in_attributes_and_new_grade_event(hass) -> None:
@@ -250,6 +251,10 @@ async def test_point_subject_sums_semesters_and_statistic_id(hass) -> None:
     # 85*2 + 15 + 10 of 100*2 + 20 + 20
     assert (attrs["points_earned"], attrs["points_possible"]) == (195.0, 240.0)
     assert attrs["points_percentage_semester_1"] == round(100 * 185 / 220, 1)
+    # Each grade carries Librus's own semester, so a card can split the log
+    # exactly like these sums - here an October grade filed under semester 2.
+    by_date = {g["date"][:10]: g["semester"] for g in attrs["point_grades"]}
+    assert by_date == {"2026-10-01": 1, "2026-10-02": 1, "2026-10-03": 2}
     assert attrs["points_percentage_semester_2"] == 50.0
     assert attrs["points_statistic_id"] == f"librus_synergia:{entry.entry_id.lower()}_average_points_100"
     # The forecast's own basis: semester 1 only here.

@@ -64,6 +64,7 @@ async def test_text_grade_on_subject_sensor_and_in_get_grades(hass) -> None:
     subject = _entity(hass, entry, "subject_100_average")
     assert subject.attributes["text_grades"][0]["value"] == "Bardzo dobrze opanowany materiał"
     assert subject.attributes["text_grades"][0]["category"] == "zadanie"
+    assert subject.attributes["text_grades"][0]["semester"] == 1
 
     device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, entry.entry_id), entry.entry_id)
     response = await hass.services.async_call(
