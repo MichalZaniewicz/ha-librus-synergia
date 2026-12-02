@@ -97,10 +97,10 @@ Once a week, the AI model you already use in Home Assistant (Gemini, OpenAI, Cla
   <a href="https://github.com/MichalZaniewicz/ha-librus-synergia-cards"><img src="https://raw.githubusercontent.com/MichalZaniewicz/ha-librus-synergia/main/docs/readme/cards-wall.webp" alt="75 cards, one school dashboard" width="100%"></a>
 </p>
 
-**[Librus Synergia Cards](https://github.com/MichalZaniewicz/ha-librus-synergia-cards)** is a companion repo with 75 cards made for this integration - add it in HACS as a *Dashboard*. Then pick **Szkoła (Librus)** under Settings → Dashboards → Add dashboard for a [ready-made dashboard](https://github.com/MichalZaniewicz/ha-librus-synergia-cards#ready-made-dashboard) with a tab for every child.
+**[Librus Synergia Cards](https://github.com/MichalZaniewicz/ha-librus-synergia-cards)** is a companion repo with 76 cards made for this integration - add it in HACS as a *Dashboard*. Then pick **Szkoła (Librus)** under Settings → Dashboards → Add dashboard for a [ready-made dashboard](https://github.com/MichalZaniewicz/ha-librus-synergia-cards#ready-made-dashboard) with a tab for every child.
 
 <details>
-<summary><b>See all 75 cards</b></summary>
+<summary><b>See all 76 cards</b></summary>
 
 ![Librus Synergia Cards preview](https://raw.githubusercontent.com/MichalZaniewicz/ha-librus-synergia-cards/main/docs/screenshots/cards-overview-dark.png)
 
@@ -147,7 +147,7 @@ Everything else is in the **[wiki](https://github.com/MichalZaniewicz/ha-librus-
 
 Thanks to everyone who sent code to this project:
 
-- <img src="https://github.com/keysim86.png?size=40" width="20" height="20" alt=""> [@keysim86](https://github.com/keysim86): point-graded subjects in the forecast, the new-grade event, the badges, the streak and the rank (and a fair weight for point-graded subjects in it); only the student's own class free days; events that arrive while Home Assistant restarts; edited and deleted grades; the weekly AI summary made up after a failed run; teachers' comments on point grades; the honours badge progress with point grades and praise / reprimand counts on behaviour notices
+- <img src="https://github.com/keysim86.png?size=40" width="20" height="20" alt=""> [@keysim86](https://github.com/keysim86): point-graded subjects in the forecast, the new-grade event, the badges, the streak and the rank (and a fair weight for point-graded subjects in it); only the student's own class free days; events that arrive while Home Assistant restarts; edited and deleted grades; the weekly AI summary made up after a failed run; teachers' comments on point grades; the honours badge progress with point grades and praise / reprimand counts on behaviour notices; the semester of each grade
 - <img src="https://github.com/Lucaspog.png?size=40" width="20" height="20" alt=""> [@Lucaspog](https://github.com/Lucaspog): kindergarten timetable and classroom names
 - <img src="https://github.com/snooppoland-cpu.png?size=40" width="20" height="20" alt=""> [@snooppoland-cpu](https://github.com/snooppoland-cpu): Russian translation; Assist reading a whole message
 
