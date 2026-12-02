@@ -2854,10 +2854,10 @@ def _as_lesson_no(value: Any) -> int | None:
 class LibrusLessonTopicsSensor(LibrusSensorBase):
     """What was taught: lessons held with their topics (Librus's
     `Realizations`). The state is how many lessons today have a topic;
-    `today` and `recent` (the last 14 days, newest first) list them.
+    `today` and `recent` (the last 31 days, newest first) list them.
     `catch_up` is the latest absence: the lessons missed with their topics,
-    the homework given meanwhile and the day the student came back (see
-    catch_up.py)."""
+    the homework given meanwhile and the day the student came back, plus
+    `periods` with every absence of the last three weeks (see catch_up.py)."""
 
     _attr_translation_key = "lesson_topics"
     _unrecorded_attributes = frozenset({"today", "recent", "catch_up"})
@@ -2898,17 +2898,17 @@ class LibrusLessonTopicsSensor(LibrusSensorBase):
 
         def build() -> dict[str, Any]:
             # Newest first, like `lesson_topics`; today's rows are among
-            # the last 14 days', so one pass gives both lists.
-            rows = self._rows(since=(today - timedelta(days=14)).isoformat())
+            # the last 31 days', so one pass gives both lists.
+            rows = self._rows(since=(today - timedelta(days=31)).isoformat())
             today_iso = today.isoformat()
             return {
                 "today": sorted(
                     (r for r in rows if r["date"] == today_iso),
                     key=lambda r: r["lesson_no"] or 0,
                 ),
-                # 80 rows ~ the 10 school days the companion Lesson topics
+                # 200 rows ~ the 20 school days the companion Lesson topics
                 # card can be set to show - don't cut it shorter.
-                "recent": rows[:80],
+                "recent": rows[:200],
                 "catch_up": catch_up(self.coordinator.data, today),
             }
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Lesson topics: a month back.** The Lesson topics sensor's `recent` now
+  covers the last 31 days (was 14), up to 200 lessons, so the Lesson topics
+  card can show up to 20 school days.
+- **Catch up: every recent absence.** The `catch_up` attribute gains
+  `periods`: every absence of the last three weeks, each shaped like the top
+  level (dates, day back, lessons missed with topics, homework given
+  meanwhile). Absence days more than 3 days apart count as separate
+  absences, and before only the latest one was listed; the top level still
+  is the latest one, so the Catch-up blueprint and Assist don't change.
+
 ## 0.12.58
 
 ### Added

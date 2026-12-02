@@ -1506,6 +1506,45 @@ async def test_lesson_topics_catch_up_after_absence(hass) -> None:
         (2, "Historia", None),
     ]
     assert [h["id"] for h in cu["homework"]] == [9]
+    assert cu["periods"] == [{k: v for k, v in cu.items() if k != "periods"}]
+
+
+async def test_lesson_topics_catch_up_lists_every_recent_absence(hass) -> None:
+    """Absences more than 3 days apart are separate periods: the top level
+    stays the latest one, `periods` has all of the last three weeks."""
+    today = dt_util.now().date()
+
+    def day(offset: int) -> str:
+        return (today + timedelta(days=offset)).isoformat()
+
+    def record(rid: int, offset: int, type_id: int) -> dict:
+        return {"Id": rid, "Date": day(offset), "LessonNo": "1", "Lesson": {"Id": 501}, "Semester": 1, "Type": {"Id": type_id}}
+
+    client = build_mock_client(
+        async_get_subjects={"Subjects": [{"Id": 100, "Name": "Matematyka"}]},
+        async_get_lessons={"Lessons": [{"Id": 501, "Subject": {"Id": 100}}]},
+        async_get_attendances={
+            "Attendances": [
+                record(1, -30, 1),  # older than three weeks
+                record(2, -9, 1),
+                record(3, -8, 100),
+                record(4, -1, 1),
+                record(5, 0, 100),
+            ]
+        },
+        async_get_attendance_types={
+            "Types": [
+                {"Id": 1, "Name": "Nieobecność", "IsPresenceKind": False},
+                {"Id": 100, "Name": "Obecność", "IsPresenceKind": True},
+            ]
+        },
+    )
+    entry = await setup_integration(hass, client)
+
+    cu = hass.states.get(_entity_id(hass, entry, "lesson_topics")).attributes["catch_up"]
+    assert cu["from"] == cu["to"] == day(-1)
+    assert [(p["from"], p["back_on"]) for p in cu["periods"]] == [(day(-9), day(-8)), (day(-1), day(0))]
+    assert [l["date"] for p in cu["periods"] for l in p["lessons"]] == [day(-9), day(-1)]
 
 
 async def test_school_sensor_exposes_bell_schedule(hass) -> None:
