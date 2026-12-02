@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.58
 
 ### Added
 - **Each grade carries its semester.** Every entry in a subject sensor's
