@@ -344,6 +344,10 @@ def _point_grade_log(
             "weight": g.weight,
             "counts_to_average": g.counts_to_average,
             "date": g.add_date,
+            # The semester Librus files the grade under (1 or 2) - not always
+            # the one its date falls in (a grade entered after the semester
+            # boundary for work done before it), so cards split by this.
+            "semester": g.semester,
             "subject": data.subjects.get(g.subject_id) if g.subject_id is not None else None,
             "teacher": data.teachers.get(g.teacher_id) if g.teacher_id is not None else None,
             "comments": list(g.comments),
@@ -380,6 +384,7 @@ def _text_grade_attrs(
                 "value": g.value,
                 "category": g.category,
                 "date": g.date,
+                "semester": g.semester,
                 "teacher": data.teachers.get(g.teacher_id) if g.teacher_id is not None else None,
                 **_edit_attrs(edits, "text_grades", g.id),
             }
@@ -779,6 +784,8 @@ class LibrusSubjectAverageSensor(LibrusSensorBase):
                     else None
                 ),
                 "date": g.add_date,
+                # Librus's own semester for the grade (see _point_grade_log).
+                "semester": g.semester,
                 "comments": g.comments,
                 "teacher": data.teachers.get(g.teacher_id) if g.teacher_id is not None else None,
                 # Corrections: `improves` is the earlier grade's value on a

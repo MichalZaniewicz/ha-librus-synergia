@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Each grade carries its semester.** Every entry in a subject sensor's
+  `grades`, `point_grades` and `text_grades` now has `semester` (1 or 2), the
+  semester Librus files the grade under. A card had to guess it from the
+  date, which goes wrong for a grade entered after the semester boundary for
+  work done before it (or the other way round), so a semester's grade list
+  could disagree with that semester's average. Cards can now split grades
+  exactly like `average_semester_1/2` and `points_percentage_semester_1/2`.
+
 ## 0.12.56
 
 ### Added
