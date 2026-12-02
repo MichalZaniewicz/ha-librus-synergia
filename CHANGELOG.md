@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.60
 
 ### Added
 - **Action `librus_synergia.get_lesson_topics`.** The lessons held with their
