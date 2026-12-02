@@ -444,6 +444,16 @@
     }
   },
   "services": {
+    "get_lesson_topics": {
+      "name": "Get lesson topics",
+      "description": "The lessons held with their topics for any part of the school year, optionally of one subject - from the data the integration already has, no extra Librus request. Each lesson says whether the student missed it.",
+      "fields": {
+        "device_id": { "name": "Device", "description": "The Librus Synergia device (student)." },
+        "start_date": { "name": "From", "description": "The first day (included). The start of the school year if left empty." },
+        "end_date": { "name": "To", "description": "The last day (included). Today if left empty." },
+        "subject": { "name": "Subject", "description": "A subject name or part of it (\"matem\"), several separated by commas, or a subject id. All subjects if left empty." }
+      }
+    },
     "count_lessons": {
       "name": "Count lessons",
       "description": "How many lessons of a subject fall between two dates, e.g. \"how many maths lessons before the test?\". Known weeks are counted from the real timetable, further ones from the standard weekly plan; days off are skipped.",

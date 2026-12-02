@@ -540,3 +540,53 @@ async def test_mark_message_read_refused_raises(hass) -> None:
         )
     # Nothing shows read when Librus refused.
     assert hass.states.get(_messages_entity(hass, entry)).state == "2"
+
+
+async def test_get_lesson_topics_service_any_range_and_subject(hass) -> None:
+    """Topics of any range of the year from memory, newest day first,
+    filtered to a subject, with the missed lesson marked."""
+    client = build_mock_client(
+        async_get_subjects={"Subjects": [{"Id": 100, "Name": "Matematyka"}, {"Id": 200, "Name": "Historia"}]},
+        async_get_lessons={"Lessons": [{"Id": 501, "Subject": {"Id": 100}}, {"Id": 502, "Subject": {"Id": 200}}]},
+        async_get_realizations={
+            "Realizations": [
+                {"Id": "t1", "Lesson": {"Id": 501}, "LessonNo": 2, "Date": "2026-09-14", "Topic": "Ułamki"},
+                {"Id": "t2", "Lesson": {"Id": 502}, "LessonNo": 1, "Date": "2026-09-14", "Topic": "Piastowie"},
+                {"Id": "t3", "Lesson": {"Id": 501}, "LessonNo": 1, "Date": "2026-09-21", "Topic": "Procenty"},
+                {"Id": "t4", "Lesson": {"Id": 501}, "LessonNo": 3, "Date": "2026-10-05", "Topic": "Potęgi"},
+            ]
+        },
+        async_get_attendances={
+            "Attendances": [
+                {"Id": 1, "Date": "2026-09-21", "LessonNo": "1", "Lesson": {"Id": 501}, "Semester": 1, "Type": {"Id": 1}},
+            ]
+        },
+        async_get_attendance_types={"Types": [{"Id": 1, "Name": "Nieobecność", "IsPresenceKind": False}]},
+    )
+    entry = await setup_integration(hass, client)
+
+    async def call(**data):
+        return await hass.services.async_call(
+            DOMAIN,
+            "get_lesson_topics",
+            {"device_id": _device_id(hass, entry), **data},
+            blocking=True,
+            return_response=True,
+        )
+
+    week = await call(start_date="2026-09-14", end_date="2026-09-20")
+    assert [(r["lesson_no"], r["subject"], r["topic"]) for r in week["lessons"]] == [
+        (1, "Historia", "Piastowie"),
+        (2, "Matematyka", "Ułamki"),
+    ]
+    assert week["subjects"] == [{"id": 200, "name": "Historia"}, {"id": 100, "name": "Matematyka"}]
+
+    maths = await call(subject="100")
+    assert [(r["date"], r["absent"]) for r in maths["lessons"]] == [
+        ("2026-10-05", False),
+        ("2026-09-21", True),
+        ("2026-09-14", False),
+    ]
+
+    with pytest.raises(ServiceValidationError):
+        await call(subject="fizyka")

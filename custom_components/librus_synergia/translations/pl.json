@@ -444,6 +444,16 @@
     }
   },
   "services": {
+    "get_lesson_topics": {
+      "name": "Pobierz tematy lekcji",
+      "description": "Lekcje z tematami z dowolnej części roku szkolnego, opcjonalnie jednego przedmiotu - z danych, które integracja już ma, bez dodatkowego zapytania do Librusa. Przy każdej lekcji widać, czy uczeń był nieobecny.",
+      "fields": {
+        "device_id": { "name": "Urządzenie", "description": "Urządzenie Librus Synergia (uczeń)." },
+        "start_date": { "name": "Od", "description": "Pierwszy dzień (włącznie). Puste = początek roku szkolnego." },
+        "end_date": { "name": "Do", "description": "Ostatni dzień (włącznie). Puste = dziś." },
+        "subject": { "name": "Przedmiot", "description": "Nazwa przedmiotu albo jej część („matem”), kilka po przecinku, albo id przedmiotu. Puste = wszystkie przedmioty." }
+      }
+    },
     "count_lessons": {
       "name": "Policz lekcje",
       "description": "Ile lekcji danego przedmiotu wypada między dwiema datami, np. „ile matematyk przed sprawdzianem?”. Znane tygodnie liczy z prawdziwego planu, dalsze ze stałego planu tygodnia; dni wolne pomija.",

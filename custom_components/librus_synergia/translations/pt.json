@@ -444,6 +444,16 @@
     }
   },
   "services": {
+    "get_lesson_topics": {
+      "name": "Obter temas das aulas",
+      "description": "As aulas dadas com os seus temas em qualquer parte do ano letivo, opcionalmente de uma disciplina - a partir dos dados que a integração já tem, sem pedido extra ao Librus. Cada aula indica se o aluno faltou.",
+      "fields": {
+        "device_id": { "name": "Dispositivo", "description": "O dispositivo Librus Synergia (aluno)." },
+        "start_date": { "name": "De", "description": "O primeiro dia (incluído). O início do ano letivo se ficar vazio." },
+        "end_date": { "name": "Até", "description": "O último dia (incluído). Hoje se ficar vazio." },
+        "subject": { "name": "Disciplina", "description": "O nome de uma disciplina ou parte dele (\"matem\"), várias separadas por vírgulas, ou o id da disciplina. Todas as disciplinas se ficar vazio." }
+      }
+    },
     "count_lessons": {
       "name": "Contar aulas",
       "description": "Quantas aulas de uma disciplina há entre duas datas, por exemplo \"quantas aulas de matemática até ao teste?\". As semanas conhecidas contam pelo horário real, as seguintes pelo plano semanal fixo; os dias livres são ignorados.",

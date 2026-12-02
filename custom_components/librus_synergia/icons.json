@@ -350,6 +350,9 @@
     },
     "count_lessons": {
       "service": "mdi:counter"
+    },
+    "get_lesson_topics": {
+      "service": "mdi:book-open-page-variant-outline"
     }
   },
   "triggers": {

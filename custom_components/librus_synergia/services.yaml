@@ -213,3 +213,24 @@ count_lessons:
       default: false
       selector:
         boolean:
+
+get_lesson_topics:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: librus_synergia
+    start_date:
+      required: false
+      selector:
+        date:
+    end_date:
+      required: false
+      selector:
+        date:
+    subject:
+      required: false
+      example: "matematyka"
+      selector:
+        text:

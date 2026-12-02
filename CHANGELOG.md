@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+- **Action `librus_synergia.get_lesson_topics`.** The lessons held with their
+  topics for any part of the school year, optionally of one subject, with
+  `absent` on the lessons the student missed and `subjects` (every subject
+  with topics this year). Read from the data the integration already has,
+  no extra Librus request. The What was taught card uses it to go back
+  week by week.
+
 ### Changed
 - **Lesson topics: a month back.** The Lesson topics sensor's `recent` now
   covers the last 31 days (was 14), up to 200 lessons, so the Lesson topics

@@ -444,6 +444,16 @@
     }
   },
   "services": {
+    "get_lesson_topics": {
+      "name": "Obtenir les thèmes des cours",
+      "description": "Les cours donnés avec leur thème sur n'importe quelle partie de l'année scolaire, éventuellement d'une seule matière - à partir des données que l'intégration a déjà, sans requête supplémentaire à Librus. Chaque cours indique si l'élève était absent.",
+      "fields": {
+        "device_id": { "name": "Appareil", "description": "L'appareil Librus Synergia (élève)." },
+        "start_date": { "name": "Du", "description": "Le premier jour (inclus). Le début de l'année scolaire si vide." },
+        "end_date": { "name": "Au", "description": "Le dernier jour (inclus). Aujourd'hui si vide." },
+        "subject": { "name": "Matière", "description": "Un nom de matière ou une partie (« matem »), plusieurs séparés par des virgules, ou l'id d'une matière. Toutes les matières si vide." }
+      }
+    },
     "count_lessons": {
       "name": "Compter les cours",
       "description": "Combien de cours d'une matière tombent entre deux dates, par exemple « combien de cours de maths avant le contrôle ? ». Les semaines connues sont comptées d'après l'emploi du temps réel, les suivantes d'après le planning hebdomadaire fixe ; les jours de congé sont ignorés.",

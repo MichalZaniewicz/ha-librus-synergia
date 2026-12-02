@@ -27,6 +27,8 @@
   calendar_sync.py.
 - `count_lessons` - how many lessons of a subject fall between two dates
   (lesson_count.py); read-only, may fetch timetable weeks like a dashboard.
+- `get_lesson_topics` - lesson topics of any range of the school year
+  (lesson_topics.py); read-only, from data already in memory.
 """
 
 from __future__ import annotations
@@ -66,6 +68,7 @@ from .coordinator import (
     resolve_sender_name,
 )
 from .lesson_count import MAX_RANGE_DAYS, count_lessons, match_subjects
+from .lesson_topics import topic_rows, topic_subjects
 from .messaging import RecipientError, recipient_dict, resolve_recipient
 
 _LOGGER = logging.getLogger(__name__)
@@ -118,8 +121,10 @@ SERVICE_MARK_ANNOUNCEMENT_READ = "mark_announcement_read"
 SERVICE_MARK_MESSAGE_READ = "mark_message_read"
 SERVICE_SYNC_CALENDAR = "sync_calendar"
 SERVICE_COUNT_LESSONS = "count_lessons"
+SERVICE_GET_LESSON_TOPICS = "get_lesson_topics"
 _SERVICES = (
     SERVICE_COUNT_LESSONS,
+    SERVICE_GET_LESSON_TOPICS,
     SERVICE_GET_MESSAGE,
     SERVICE_REFRESH,
     SERVICE_GET_GRADES,
@@ -206,6 +211,15 @@ _COUNT_LESSONS_SCHEMA = vol.Schema(
         vol.Optional("start_date"): cv.date,
         vol.Required("end_date"): cv.date,
         vol.Optional("include_cancelled", default=False): cv.boolean,
+    }
+)
+
+_GET_LESSON_TOPICS_SCHEMA = vol.Schema(
+    {
+        vol.Required("device_id"): cv.string,
+        vol.Optional("start_date"): cv.date,
+        vol.Optional("end_date"): cv.date,
+        vol.Optional("subject"): cv.string,
     }
 )
 
@@ -734,6 +748,46 @@ def _async_setup_message_writing(hass: HomeAssistant) -> None:
         SERVICE_COUNT_LESSONS,
         _async_handle_count_lessons,
         schema=_COUNT_LESSONS_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+
+    async def _async_handle_get_lesson_topics(call: ServiceCall) -> ServiceResponse:
+        """Lessons with their topics from `start_date` to `end_date` (any
+        part of the school year), optionally of one subject - see
+        lesson_topics.py. Reads the topics already in memory, no Librus
+        request; `subjects` lists every subject with topics this year."""
+        coordinator = resolve_coordinator(hass, call.data["device_id"])
+        data = coordinator.data
+        if data is None:
+            raise HomeAssistantError("No Librus data yet - try again after the next refresh.")
+        start = call.data.get("start_date")
+        end = call.data.get("end_date")
+        if start and end and end < start:
+            raise ServiceValidationError("end_date is before start_date.")
+        subject_ids = None
+        if call.data.get("subject"):
+            subjects = match_subjects(data, call.data["subject"])
+            if not subjects:
+                raise ServiceValidationError(
+                    f"No subject matches {call.data['subject']!r}. Subjects: "
+                    + ", ".join(sorted(data.subjects.values()))
+                )
+            subject_ids = set(subjects)
+        return {
+            "lessons": topic_rows(
+                data,
+                since=start.isoformat() if start else None,
+                until=end.isoformat() if end else None,
+                subject_ids=subject_ids,
+            ),
+            "subjects": topic_subjects(data),
+        }
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_LESSON_TOPICS,
+        _async_handle_get_lesson_topics,
+        schema=_GET_LESSON_TOPICS_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )
 

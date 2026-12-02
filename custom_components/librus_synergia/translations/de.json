@@ -444,6 +444,16 @@
     }
   },
   "services": {
+    "get_lesson_topics": {
+      "name": "Unterrichtsthemen abrufen",
+      "description": "Die gehaltenen Stunden mit ihren Themen für einen beliebigen Teil des Schuljahres, auf Wunsch nur eines Fachs - aus den Daten, die die Integration schon hat, ohne zusätzliche Anfrage an Librus. Bei jeder Stunde steht, ob der Schüler gefehlt hat.",
+      "fields": {
+        "device_id": { "name": "Gerät", "description": "Das Librus-Synergia-Gerät (Schüler)." },
+        "start_date": { "name": "Von", "description": "Der erste Tag (einschließlich). Leer = Beginn des Schuljahres." },
+        "end_date": { "name": "Bis", "description": "Der letzte Tag (einschließlich). Leer = heute." },
+        "subject": { "name": "Fach", "description": "Ein Fachname oder ein Teil davon („matem“), mehrere durch Kommas getrennt, oder eine Fach-ID. Leer = alle Fächer." }
+      }
+    },
     "count_lessons": {
       "name": "Stunden zählen",
       "description": "Wie viele Stunden eines Fachs zwischen zwei Daten liegen, z. B. „wie viele Mathestunden bis zur Klassenarbeit?“. Bekannte Wochen werden nach dem echten Stundenplan gezählt, spätere nach dem festen Wochenplan; freie Tage werden übersprungen.",
