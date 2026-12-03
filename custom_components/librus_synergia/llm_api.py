@@ -38,6 +38,7 @@ from librus_synergia.models import LibrusData
 from librus_synergia.parsers import plan_differences, point_grades_percentage
 
 from .absence_budget import absence_budget
+from .activities import async_activities_by_day
 from .ai_summary import _compact, _cut, _dated, _day
 from .catch_up import catch_up
 from .const import (
@@ -240,8 +241,13 @@ class TimetableTool(_LibrusTool):
     description = (
         "Lessons for a day or a few days: lesson number, start and end time, subject, "
         "teacher, classroom, and whether a lesson is cancelled or a substitution. "
-        "Also says when a day is a day off. Use it for 'what does he have tomorrow', "
-        "'when does school start on Friday', 'is any lesson cancelled'."
+        "Also says when a day is a day off, and lists activities outside the timetable "
+        "(`other_activities`): Librus's extra activities and events of the family's own "
+        "calendars picked for this student (a club, day-care, a sports class), with their "
+        "times and the calendar they come from. They are not lessons, but count them when "
+        "asked when the child is busy or when the day really ends. Use it for 'what does he "
+        "have tomorrow', 'when does school start on Friday', 'is any lesson cancelled', "
+        "'what does she have after school on Monday'."
     )
     parameters = _schema(
         {
@@ -264,6 +270,9 @@ class TimetableTool(_LibrusTool):
                 sorted({d - timedelta(days=d.weekday()) for d in wanted})
             )
         )
+        # After the weeks above: an on-demand week brings its Librus
+        # activities along (coordinator.extra_activities_between).
+        activities = await async_activities_by_day(coordinator, wanted[0], wanted[-1])
         result_days = []
         for day in wanted:
             free = next(
@@ -306,6 +315,7 @@ class TimetableTool(_LibrusTool):
                         "day_off": free,
                         "lessons": lessons,
                         "no_lessons": True if not lessons and not free else None,
+                        "other_activities": activities.get(day),
                     }
                 )
             )

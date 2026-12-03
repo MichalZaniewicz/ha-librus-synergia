@@ -42,6 +42,7 @@ from librus_synergia.models import LibrusData
 
 from .absence_budget import MIN_HELD, absence_budget
 from .absence_days import is_late_type_name
+from .activities import async_activities_by_day
 from .const import (
     AI_AUDIENCE_BOTH,
     AI_AUDIENCE_PARENT,
@@ -117,7 +118,8 @@ SECTIONS: dict[str, str] = {
     "behaviour": "Behaviour: notes (uwagi) from this week - positive, negative,"
     " neutral - the behaviour grade if there is one, and the streaks.",
     "next_week": "Next week: tests and other agenda entries, homework due, cancelled"
-    " lessons and substitutions, free days. Concrete dates and subjects.",
+    " lessons and substitutions, free days, activities outside the timetable worth"
+    " knowing about. Concrete dates and subjects.",
 }
 # Only when the user opted in to sending messages/announcements.
 NEWS_SECTION = (
@@ -234,7 +236,11 @@ A grade with kind "text" is a teacher's written grade, not a number.
 next_week.agenda holds tests, trips and other entries from the class calendar;
 next_week.tests_to_revise lists the topics taught since the previous test in that
 subject ("(missed)" = the student was absent) - a good source for concrete to-dos;
-homework_due is real homework with its due date. new_school_documents are forms or
+homework_due is real homework with its due date.
+next_week.activities_outside_timetable are clubs, day-care, sports classes and
+similar: from Librus or from the family's own calendars (source = the calendar's
+name). They are not lessons; mention them only where they matter for the week
+(a busy day, a test the day after a long activity). new_school_documents are forms or
 regulations the school shared this week.
 {extra}
 Data:
@@ -406,10 +412,13 @@ def build_context(
     owner: Hashable | None = None,
     point_thresholds: PointThresholdsArg = None,
     week_end: date | None = None,
+    activities: dict[date, list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     """Compact, JSON-ready snapshot of the week before and after ``week_end``
     (``today`` unless given: a scheduled run made up later still covers the week
     it was scheduled for, not the days up to the catch-up).
+    ``activities`` are the coming week's activities outside the timetable per
+    day (activities.py - read by the caller, the other calendars are async).
     ``owner`` is the config entry id the forecasts are cached under (see
     forecast.DataMemo) - without it every summary left a slot of its own."""
     week_end = min(week_end or today, today)
@@ -810,6 +819,14 @@ def build_context(
                 "agenda": agenda,
                 "homework_due": homework_due,
                 "timetable_changes": timetable_changes[:20],
+                # Clubs, day-care, sports classes: from Librus and from the
+                # family's own calendars picked under Configure.
+                "activities_outside_timetable": [
+                    {"date": _dated(day), **item}
+                    for day, items in sorted((activities or {}).items())
+                    if next_from <= day <= next_to
+                    for item in items
+                ][:30],
                 "tests_to_revise": tests_to_revise,
                 "school_trips": trips,
                 "free_days": free_days,
@@ -855,7 +872,8 @@ def is_empty_week(context: dict[str, Any]) -> bool:
         or context.get("grades")
         or context.get("notes")
         or attendance.get("absences")
-        or set(context.get("next_week") or {}) - {"from", "to"}
+        # A weekly club alone doesn't make a holiday week worth a summary.
+        or set(context.get("next_week") or {}) - {"from", "to", "activities_outside_timetable"}
         or context.get("school_news")
     )
 
@@ -1199,6 +1217,11 @@ class LibrusWeeklySummary:
             != AVERAGE_MODE_ARITHMETIC
         )
         student = f"{data.me.first_name} {data.me.last_name}".strip() or None
+        activities = await async_activities_by_day(
+            self._coordinator,
+            week_end + timedelta(days=1),
+            week_end + timedelta(days=WINDOW_DAYS),
+        )
         context = build_context(
             data,
             today,
@@ -1209,6 +1232,7 @@ class LibrusWeeklySummary:
             owner=self._coordinator.memo_owner,
             point_thresholds=self._coordinator.point_grade_thresholds,
             week_end=week_end,
+            activities=activities,
         )
         if skip_empty and is_empty_week(context):
             _LOGGER.debug("Weekly summary skipped: nothing happened this week or next")

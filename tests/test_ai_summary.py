@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from unittest.mock import patch
 
 import pytest
@@ -287,6 +287,27 @@ async def test_empty_week_is_detected(hass) -> None:
     context = build_context(
         entry.runtime_data.data, _TODAY, weighted=True, include_news=True, student=None
     )
+    assert is_empty_week(context)
+
+
+async def test_build_context_has_next_weeks_activities_outside_the_timetable(hass) -> None:
+    entry = await setup_integration(hass, build_mock_client())
+    swim = {"from": "16:00", "to": "17:00", "title": "Basen", "source": "Zajęcia Oli"}
+    context = build_context(
+        entry.runtime_data.data,
+        _TODAY,
+        weighted=True,
+        include_news=False,
+        student=None,
+        activities={
+            _TODAY: [{"from": "15:00", "title": "Today, not next week"}],
+            _TODAY + timedelta(days=2): [swim],
+        },
+    )
+    (item,) = context["next_week"]["activities_outside_timetable"]
+    assert item["date"].startswith((_TODAY + timedelta(days=2)).isoformat())
+    assert {k: v for k, v in item.items() if k != "date"} == swim
+    # A weekly club alone doesn't make a holiday week worth a summary.
     assert is_empty_week(context)
 
 

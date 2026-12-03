@@ -5,10 +5,11 @@ from __future__ import annotations
 import base64
 from datetime import timedelta
 
+from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.helpers import llm
 from homeassistant.util import dt as dt_util
 
-from custom_components.librus_synergia.const import CONF_ASSIST_FULL_MESSAGES
+from custom_components.librus_synergia.const import CONF_ASSIST_FULL_MESSAGES, CONF_EXTRA_CALENDARS
 from custom_components.librus_synergia.llm_api import LLM_API_ID
 
 from .conftest import build_mock_client, messages_by_mailbox, setup_integration
@@ -124,6 +125,95 @@ async def test_timetable_tool_returns_todays_lessons(hass, freezer) -> None:
             "room": "sala 12",
             "change": "substitution",
         }
+    ]
+
+
+class _FamilyCalendar(CalendarEntity):
+    """Another integration's calendar (Local Calendar, Google, ...)."""
+
+    def __init__(self, events: list[CalendarEvent]) -> None:
+        self._events = events
+
+    @property
+    def event(self) -> CalendarEvent | None:
+        return None
+
+    async def async_get_events(self, hass, start_date, end_date) -> list[CalendarEvent]:
+        return [
+            e for e in self._events
+            if e.start_datetime_local < end_date and e.end_datetime_local > start_date
+        ]
+
+
+async def test_timetable_tool_lists_activities_outside_the_timetable(hass, freezer) -> None:
+    """Librus's own activities and the family's calendars picked under
+    Configure (Other calendars with activities) come with the day."""
+    freezer.move_to(_FROZEN)
+    today = dt_util.now().date()
+    tomorrow = dt_util.start_of_local_day() + timedelta(days=1)
+    client = build_mock_client()
+
+    def extra(kind, date_from, date_to):
+        if kind != "other":
+            return {"data": []}
+        return {
+            "data": [
+                {
+                    "status": "ACTUAL",
+                    "identifier": "LID-OAR-SCHEDULEEVENT-1",
+                    "date": tomorrow.date().isoformat(),
+                    "startTime": "14:00",
+                    "endTime": "14:45",
+                    "teacherName": "Anna Nowak",
+                    "title": "Koło szachowe",
+                    "classroom": {"symbol": "101", "name": "101"},
+                }
+            ]
+        }
+
+    client.async_get_extra_activities.side_effect = extra
+    await setup_integration(
+        hass, client, options={CONF_EXTRA_CALENDARS: ["calendar.zajecia_oli"]}
+    )
+    family = _FamilyCalendar(
+        [
+            CalendarEvent(
+                start=tomorrow.replace(hour=16),
+                end=tomorrow.replace(hour=17),
+                summary="Basen",
+                location="Pływalnia",
+            ),
+            # All-day events are left out.
+            CalendarEvent(start=tomorrow.date(), end=tomorrow.date() + timedelta(days=1), summary="Urodziny"),
+        ]
+    )
+    component = hass.data["calendar"]
+    original = component.get_entity
+    component.get_entity = lambda entity_id: (
+        family if entity_id == "calendar.zajecia_oli" else original(entity_id)
+    )
+    hass.states.async_set("calendar.zajecia_oli", "off", {"friendly_name": "Zajęcia Oli"})
+
+    data = await _call(hass, "librus_get_timetable", date=today.isoformat(), days=2)
+    first, second = data["days"]
+    assert "other_activities" not in first
+    assert second["other_activities"] == [
+        {
+            "from": "14:00",
+            "to": "14:45",
+            "title": "Koło szachowe",
+            "kind": "extra activity",
+            "teacher": "Anna Nowak",
+            "room": "101",
+            "source": "Librus",
+        },
+        {
+            "from": "16:00",
+            "to": "17:00",
+            "title": "Basen",
+            "room": "Pływalnia",
+            "source": "Zajęcia Oli",
+        },
     ]
 
 

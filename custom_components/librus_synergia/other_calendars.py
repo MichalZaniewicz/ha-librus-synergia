@@ -1,7 +1,8 @@
 """Other Home Assistant calendars picked under Configure (Other calendars with
 activities): activities Librus doesn't know about - an after-school club,
-day-care, a sports class (cards issue #13). Read by the timetable calendar
-and the School day end sensor."""
+day-care, a sports class (cards issue #13). Read by the timetable calendar,
+the School day end sensor and, through activities.py, Assist and the weekly
+AI summary."""
 
 from __future__ import annotations
 

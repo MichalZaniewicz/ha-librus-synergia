@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Assist and the weekly AI summary see activities outside the timetable.**
+  Librus's own extra activities and the events of the calendars picked under
+  Other calendars with activities (a club, day-care, a sports class) only
+  reached the timetable calendar and the cards. Now Assist's timetable tool
+  lists them per day (`other_activities`: times, title, room, teacher or the
+  calendar they come from), so "what does she have after school on Monday?"
+  gets an answer, and the weekly AI summary gets the coming week's ones. They
+  stay separate from the lessons, and a week with only a club in it is still
+  skipped as empty.
+
 ## 0.12.60
 
 ### Added
