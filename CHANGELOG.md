@@ -3,14 +3,17 @@
 ## Unreleased
 
 ### Fixed
-- **Message attachments download again when Librus needs a few seconds to
-  prepare them.** The Messages card's download ended with "Librus didn't send
-  the file" (HTTP 502; in the log "wasn't ready to download") although
-  Librus's own page delivered the same file in 6-7 s: the integration asked
-  Librus's file server for it every 2 seconds, which only slows the
-  preparation down. Librus Synergia library 0.3.34 asks less often and
-  follows Librus's newer download links. School documents and homework files
-  benefit too. (Thanks @Flower7C3 for reporting)
+- **Message attachments download again.** The Messages card's download
+  ended with "Librus didn't send the file" (HTTP 502; in the log "wasn't ready
+  to download") although Librus's own page delivered the same file in a few
+  seconds. Librus hands out two kinds of download link for message
+  attachments, and the integration only knew one: for the other kind it asked
+  a page that never returns the file. Librus Synergia library 0.3.35 follows
+  both kinds (the second one the way homework files are fetched), asks
+  Librus's file server less often (asking every 2 seconds only slows the
+  preparation down) and tries a fresh link when Librus gives up on one.
+  School documents and homework files benefit too. (Thanks @Flower7C3 for
+  reporting)
 
 ### Changed
 - **Assist and the weekly AI summary see activities outside the timetable.**

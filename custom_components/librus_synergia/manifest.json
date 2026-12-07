@@ -16,7 +16,7 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/MichalZaniewicz/ha-librus-synergia/issues",
   "requirements": [
-    "librus-synergia==0.3.34"
+    "librus-synergia==0.3.35"
   ],
-  "version": "0.12.61-beta.2"
+  "version": "0.12.61-beta.3"
 }
