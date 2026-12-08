@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.62
 
 ### Fixed
 - **Message attachments download again.** The Messages card's download
