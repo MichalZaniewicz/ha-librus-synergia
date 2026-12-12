@@ -396,6 +396,7 @@
       "last_update": { "name": "Dernière mise à jour réussie" },
       "weekly_summary": { "name": "Résumé hebdomadaire" },
       "grade_forecast": { "name": "Prévision des notes" },
+      "proposed_grades": { "name": "Notes proposées" },
       "overall_average": { "name": "Moyenne générale" },
       "subject_average": { "name": "Moyenne - {subject}" },
       "attendance": { "name": "Absences" },

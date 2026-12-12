@@ -219,6 +219,13 @@
       "point_grades": {
         "default": "mdi:percent-circle-outline"
       },
+      "proposed_grades": {
+        "default": "mdi:file-certificate-outline",
+        "range": {
+          "0": "mdi:clipboard-text-clock-outline",
+          "1": "mdi:file-certificate-outline"
+        }
+      },
       "rank": {
         "default": "mdi:trophy-outline",
         "state": {

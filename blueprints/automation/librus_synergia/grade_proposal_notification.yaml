@@ -1,0 +1,148 @@
+blueprint:
+  name: "Librus: Grade Proposals"
+  description: >
+    Runs an action - typically "Send a notification" to your phone - when a
+    teacher gives a proposed semester or year-end grade ("propozycja oceny"),
+    with the integration's forecast next to it, so a proposal lower than the
+    grades point to stands out while there is still time to talk to the
+    teacher.
+
+
+    Two ways to send: one message per proposal, as it appears (the
+    `librus_synergia_new_grade` event), or one message a day at a set time
+    listing the day's proposals (from the Proposed grades sensor) - handy
+    when a dozen arrive at once.
+
+
+    Inside your chosen action, use `{{ proposal_summary }}` for a ready-made
+    message, e.g. "Ola: Matematyka - propozycja oceny semestralnej: 4
+    (prognoza 5, średnia 4,78). Niższa niż prognoza.". With one message per
+    proposal the fields are there too: `{{ trigger.event.data.subject }}`,
+    `{{ trigger.event.data.value }}`, `{{ trigger.event.data.kind }}`
+    (semester_proposition / final_proposition),
+    `{{ trigger.event.data.predicted_grade }}`,
+    `{{ trigger.event.data.forecast_average }}`,
+    `{{ trigger.event.data.compared_to_forecast }}` (lower / same / higher)
+    and `{{ trigger.event.data.teacher }}`.
+
+
+    More than one child: leave the student empty to be told about every
+    child, or pick one to make this automation about that child only.
+  domain: automation
+  source_url: https://github.com/MichalZaniewicz/ha-librus-synergia/blob/main/blueprints/automation/librus_synergia/grade_proposal_notification.yaml
+  input:
+    student_device:
+      name: Student (optional)
+      description: Only this student's proposals. Leave empty for every student.
+      default: ""
+      selector:
+        device:
+          integration: librus_synergia
+    send_as:
+      name: Send
+      description: >
+        One message for each proposal as it appears, or one message a day
+        listing that day's proposals.
+      default: each
+      selector:
+        select:
+          options:
+            - label: One message per proposal
+              value: each
+            - label: One message a day
+              value: daily
+    summary_time:
+      name: Time of the daily message
+      description: Used only with "One message a day".
+      default: "18:00:00"
+      selector:
+        time: {}
+    only_lower:
+      name: Only proposals lower than the forecast
+      description: >
+        Skip the proposals that match the forecast or are higher.
+      default: false
+      selector:
+        boolean: {}
+    notify_action:
+      name: Notification action
+      description: The action to run with `{{ proposal_summary }}`.
+      selector:
+        action: {}
+
+variables:
+  student_device: !input student_device
+  send_as: !input send_as
+  only_lower: !input only_lower
+
+triggers:
+  - trigger: event
+    event_type: librus_synergia_new_grade
+    id: each
+  - trigger: time
+    at: !input summary_time
+    id: daily
+
+conditions:
+  - condition: template
+    value_template: >-
+      {%- if trigger.id == 'each' -%}
+        {%- set d = trigger.event.data -%}
+        {{ send_as == 'each'
+           and d.kind in ['semester_proposition', 'final_proposition']
+           and (not student_device or d.device_id == student_device)
+           and (not only_lower or d.compared_to_forecast == 'lower') }}
+      {%- else -%}
+        {{ send_as == 'daily' }}
+      {%- endif -%}
+
+actions:
+  - variables:
+      proposal_summary: >-
+        {%- macro num(x) -%}{{ ('%.2f' | format(x)) | replace('.', ',') }}{%- endmacro -%}
+        {%- if trigger.id == 'each' -%}
+          {%- set d = trigger.event.data -%}
+          {%- set what = 'propozycja oceny semestralnej' if d.kind == 'semester_proposition' else 'propozycja oceny rocznej' -%}
+          {{ (d.student ~ ': ') if d.student else '' }}{{ d.subject }} - {{ what }}: {{ d.value }}
+          {%- if d.predicted_grade is not none %} (prognoza {{ d.predicted_grade }}{{ (', średnia ' ~ num(d.forecast_average)) if d.forecast_average is number and d.forecast_percentage is none else '' }}{{ (', ' ~ ('%.1f' | format(d.forecast_percentage) | replace('.', ',')) ~ '% punktów') if d.forecast_percentage is number else '' }})
+          {%- endif -%}.
+          {%- if d.compared_to_forecast == 'lower' %} Niższa niż prognoza.
+          {%- elif d.compared_to_forecast == 'higher' %} Wyższa niż prognoza.
+          {%- endif -%}
+        {%- else -%}
+          {%- set today = now().date() | string -%}
+          {%- set ns = namespace(lines=[]) -%}
+          {%- for e in integration_entities('librus_synergia')
+                if e.startswith('sensor.') and state_attr(e, 'without_proposal') is not none -%}
+            {%- set dev = device_id(e) -%}
+            {%- if not student_device or dev == student_device -%}
+              {%- set name = (device_attr(dev, 'name_by_user') or device_attr(dev, 'name') or '') | replace('E-dziennik ', '') -%}
+              {%- set what = 'semestralne' if state_attr(e, 'kind') == 'semester' else 'roczne' -%}
+              {%- set items = (state_attr(e, 'subjects') or [])
+                    | selectattr('date', 'eq', today) | list -%}
+              {%- if only_lower -%}
+                {%- set items = items | selectattr('comparison', 'eq', 'lower') | list -%}
+              {%- endif -%}
+              {%- if items -%}
+                {%- set parts = namespace(all=[], lower=[]) -%}
+                {%- for p in items -%}
+                  {%- set parts.all = parts.all + [p.subject ~ ' ' ~ p.proposed] -%}
+                  {%- if p.comparison == 'lower' -%}
+                    {%- set parts.lower = parts.lower + [p.subject] -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- set ns.lines = ns.lines + [(name ~ ': ' if name else '') ~ 'propozycje ' ~ what ~ ' - '
+                      ~ parts.all | join(', ')
+                      ~ (('. Niższe niż prognoza: ' ~ parts.lower | join(', ')) if parts.lower else '')
+                      ~ '.'] -%}
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.lines | join('\n') }}
+        {%- endif -%}
+  - condition: template
+    value_template: "{{ proposal_summary | trim != '' }}"
+  - sequence: !input notify_action
+
+mode: queued
+max: 20

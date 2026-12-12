@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Proposed grades, next to the forecast.** Teachers give proposed
+  semester grades a few weeks before the semester ends (late December /
+  January) and proposed year-end grades in May / June. A new **Proposed
+  grades** sensor counts the subjects that have one and lists each proposal
+  with the forecast grade the averages point to and whether the proposal is
+  lower, the same or higher; also the subjects still waiting for a proposal,
+  those whose average is within 0.1 of the next grade, the mean of the
+  proposals and, once given, the real grade. Semester proposals during
+  semester 1, year-end ones after it. No extra Librus request.
+- **New grade event**: a proposal (`kind` `semester_proposition` /
+  `final_proposition`) carries `predicted_grade`, `forecast_average`,
+  `forecast_percentage` (point-graded subjects) and `compared_to_forecast`
+  (lower / same / higher); a semester or year-end grade given carries
+  `proposed`, what was proposed for it. The logbook names them ("proposed
+  semester grade: 4 - Matematyka") instead of "new grade".
+- **Grade Proposals blueprint**: a message for each proposal as it appears,
+  or one message a day listing that day's proposals; optionally only the
+  ones lower than the forecast.
+- The weekly AI summary sees the proposals (`grade_proposals`), and Assist's
+  grades tool says how each proposal compares with the forecast.
+
 ## 0.12.62
 
 ### Fixed

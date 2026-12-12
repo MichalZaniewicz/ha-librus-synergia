@@ -396,6 +396,7 @@
       "last_update": { "name": "Last successful update" },
       "weekly_summary": { "name": "Weekly summary" },
       "grade_forecast": { "name": "Grade forecast" },
+      "proposed_grades": { "name": "Proposed grades" },
       "overall_average": { "name": "Overall grade average" },
       "subject_average": { "name": "{subject} average" },
       "attendance": { "name": "Absences" },

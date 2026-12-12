@@ -66,6 +66,7 @@ from .coordinator import (
 )
 from .exam_prep import exam_prep, missed_lessons
 from .forecast import PointThresholdsArg, subject_forecasts
+from .proposals import proposals_summary
 
 if TYPE_CHECKING:
     from .coordinator import LibrusDataUpdateCoordinator
@@ -221,7 +222,10 @@ counts_to_average false means it does not count. averages[].week_ago is the
 average without this week's grades (null = the subject had no grades before).
 average_mode says which average the family uses. forecast_on_the_edge is the
 report-card grade the averages point to (a forecast - the teacher decides), only for
-subjects at risk of a 1, that fell recently, or where one 6 / one 1 moves the grade. attendance.this_week counts
+subjects at risk of a 1, that fell recently, or where one 6 / one 1 moves the grade.
+grade_proposals are the teachers' proposed semester or year-end grades, when there
+are any, next to the forecast; a proposal lower than the forecast is worth a calm
+word with the teacher while it is still a proposal. attendance.this_week counts
 lesson records; open_unexcused is the whole school year. Streaks: good_grade_streak
 = grades 4 or better in a row, days_without_absence / days_without_negative_note
 are calendar days. attendance.absences lists this week's absences and lates;
@@ -770,6 +774,32 @@ def build_context(
         ]
         if thresholds
         else [],
+        # The teachers' proposed semester / year-end grades, once there are any.
+        "grade_proposals": [
+            _compact(
+                {
+                    "subject": p["subject"],
+                    "proposed": p["proposed"],
+                    "forecast_grade": p["predicted"],
+                    "compared_to_forecast": p["comparison"],
+                    "grade_given": p["given"],
+                }
+            )
+            for p in proposals_summary(
+                data,
+                today,
+                subject_forecasts(
+                    data,
+                    today,
+                    thresholds,
+                    weighted=weighted,
+                    owner=owner,
+                    point_thresholds=point_thresholds,
+                )
+                if thresholds
+                else [],
+            )["subjects"]
+        ],
         "overall_average": _compact(
             {
                 "now": calculate_average(data.grades, data.grade_categories, weighted=weighted,

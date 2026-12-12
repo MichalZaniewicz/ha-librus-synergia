@@ -611,6 +611,9 @@
       "weekly_summary": {
         "name": "Итоги недели"
       },
+      "proposed_grades": {
+        "name": "Предложенные оценки"
+      },
       "grade_forecast": {
         "name": "Прогноз оценок"
       },

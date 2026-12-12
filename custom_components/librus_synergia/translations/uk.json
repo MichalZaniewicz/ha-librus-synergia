@@ -396,6 +396,7 @@
       "last_update": { "name": "Останнє успішне оновлення" },
       "weekly_summary": { "name": "Щотижневий підсумок" },
       "grade_forecast": { "name": "Прогноз оцінок" },
+      "proposed_grades": { "name": "Запропоновані оцінки" },
       "overall_average": { "name": "Загальний середній бал" },
       "subject_average": { "name": "Середній бал - {subject}" },
       "attendance": { "name": "Відсутності" },

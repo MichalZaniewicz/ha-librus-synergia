@@ -222,6 +222,7 @@ from .subject_names import (
 from .forecast import (
     PointThresholds,
     PointThresholdsArg,
+    SubjectForecast,
     average_sums,
     forecast_basis,
     parse_point_thresholds,
@@ -230,6 +231,8 @@ from .forecast import (
     point_grade_value,
     subject_forecasts,
 )
+from .proposals import compare as compare_proposal
+from .proposals import proposal_for
 
 if TYPE_CHECKING:
     from .ai_summary import LibrusWeeklySummary
@@ -5719,6 +5722,38 @@ class LibrusDataUpdateCoordinator(DataUpdateCoordinator[LibrusData]):
                 grading=data.grading_system,
             )
 
+        forecast_by_subject: dict[Any, SubjectForecast] | None = None
+
+        def term_fields(grade: GradeData) -> dict[str, Any]:
+            # A proposal: the forecast grade it is set against. A semester /
+            # year-end grade given: what was proposed.
+            nonlocal forecast_by_subject
+            if grade.is_semester_proposition or grade.is_final_proposition:
+                if forecast_by_subject is None:
+                    forecast_by_subject = {
+                        f.subject_id: f
+                        for f in subject_forecasts(
+                            data,
+                            dt_util.now().date(),
+                            self.grade_thresholds,
+                            weighted=self.weighted_average,
+                            owner=self.memo_owner,
+                            point_thresholds=self.point_grade_thresholds_for(data),
+                        )
+                    }
+                forecast = forecast_by_subject.get(grade.subject_id)
+                return {
+                    "predicted_grade": forecast.predicted if forecast else None,
+                    "forecast_average": forecast.average if forecast else None,
+                    # Set only for a subject graded in points (then the
+                    # average above is this percentage too).
+                    "forecast_percentage": forecast.percentage if forecast else None,
+                    "compared_to_forecast": compare_proposal(grade.value, forecast),
+                }
+            if grade.is_semester or grade.is_final:
+                return {"proposed": proposal_for(data, grade)}
+            return {}
+
         for grade in changes.grades:
             fire(
                 EVENT_NEW_GRADE,
@@ -5731,6 +5766,7 @@ class LibrusDataUpdateCoordinator(DataUpdateCoordinator[LibrusData]):
                     "average_before": subject_average(earlier, grade.subject_id),
                     "average_after": subject_average(data.grades, grade.subject_id),
                     **_grade_event_details(grade, data.grade_categories, improves),
+                    **term_fields(grade),
                 },
             )
         for notice in changes.announcements:

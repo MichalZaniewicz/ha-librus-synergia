@@ -59,6 +59,8 @@ _WORDS: dict[str, dict[str, str]] = {
     "en": {
         "late": "late",
         "behaviour": "behaviour grade", "new_grade": "new grade",
+        "semester_proposition": "proposed semester grade", "final_proposition": "proposed year-end grade",
+        "semester": "semester grade", "final": "year-end grade",
         "grade_removed": "grade removed", "grade_changed": "grade changed",
         "note_positive": "positive note", "note_negative": "negative note", "note": "note",
         "absence_excused": "excused absence", "absence_unexcused": "unexcused absence",
@@ -81,6 +83,8 @@ _WORDS: dict[str, dict[str, str]] = {
     "pl": {
         "late": "spóźnienie",
         "behaviour": "ocena z zachowania", "new_grade": "nowa ocena",
+        "semester_proposition": "propozycja oceny semestralnej", "final_proposition": "propozycja oceny rocznej",
+        "semester": "ocena semestralna", "final": "ocena roczna",
         "grade_removed": "usunięta ocena", "grade_changed": "zmieniona ocena",
         "note_positive": "uwaga pozytywna", "note_negative": "uwaga negatywna", "note": "uwaga",
         "absence_excused": "nieobecność usprawiedliwiona",
@@ -104,6 +108,8 @@ _WORDS: dict[str, dict[str, str]] = {
     "uk": {
         "late": "запізнення",
         "behaviour": "оцінка за поведінку", "new_grade": "нова оцінка",
+        "semester_proposition": "пропозиція семестрової оцінки", "final_proposition": "пропозиція річної оцінки",
+        "semester": "семестрова оцінка", "final": "річна оцінка",
         "grade_removed": "оцінку видалено", "grade_changed": "оцінку змінено",
         "note_positive": "позитивне зауваження", "note_negative": "негативне зауваження",
         "note": "зауваження",
@@ -129,6 +135,8 @@ _WORDS: dict[str, dict[str, str]] = {
     "pt": {
         "late": "atraso",
         "behaviour": "nota de comportamento", "new_grade": "nova nota",
+        "semester_proposition": "proposta de nota semestral", "final_proposition": "proposta de nota final",
+        "semester": "nota semestral", "final": "nota final",
         "grade_removed": "nota removida", "grade_changed": "nota alterada",
         "note_positive": "observação positiva", "note_negative": "observação negativa",
         "note": "observação",
@@ -152,6 +160,8 @@ _WORDS: dict[str, dict[str, str]] = {
     "ru": {
         "late": "опоздание",
         "behaviour": "оценка за поведение", "new_grade": "новая оценка",
+        "semester_proposition": "предложенная оценка за полугодие", "final_proposition": "предложенная годовая оценка",
+        "semester": "оценка за полугодие", "final": "годовая оценка",
         "grade_removed": "оценка удалена", "grade_changed": "оценка изменена",
         "note_positive": "положительное замечание", "note_negative": "отрицательное замечание",
         "note": "замечание",
@@ -177,6 +187,8 @@ _WORDS: dict[str, dict[str, str]] = {
     "de": {
         "late": "Verspätung",
         "behaviour": "Verhaltensnote", "new_grade": "neue Note",
+        "semester_proposition": "vorgeschlagene Halbjahresnote", "final_proposition": "vorgeschlagene Jahresnote",
+        "semester": "Halbjahresnote", "final": "Jahresnote",
         "grade_removed": "Note entfernt", "grade_changed": "Note geändert",
         "note_positive": "positive Verhaltensnotiz", "note_negative": "negative Verhaltensnotiz",
         "note": "Verhaltensnotiz",
@@ -201,6 +213,8 @@ _WORDS: dict[str, dict[str, str]] = {
     "fr": {
         "late": "retard",
         "behaviour": "note de conduite", "new_grade": "nouvelle note",
+        "semester_proposition": "note semestrielle proposée", "final_proposition": "note annuelle proposée",
+        "semester": "note semestrielle", "final": "note annuelle",
         "grade_removed": "note supprimée", "grade_changed": "note modifiée",
         "note_positive": "observation positive", "note_negative": "observation négative",
         "note": "observation",
@@ -258,6 +272,8 @@ def _grade(d: Mapping[str, Any], w: _Words) -> str:
     if kind == "behaviour":
         return f"{w['behaviour']}: {d.get('name') or d.get('value')}"
     value = d.get("value")
+    if kind in ("semester_proposition", "final_proposition", "semester", "final"):
+        return f"{w[kind]}: {_join(value, d.get('subject'))}"
     if kind == "point" and d.get("max_points") is not None:
         value = f"{value}/{d.get('max_points')}"
     return f"{w['new_grade']} {_join(value, d.get('subject'))}{_paren(d.get('category'))}"

@@ -65,6 +65,7 @@ from .coordinator import (
 from .exam_prep import exam_prep, is_exam, missed_lessons
 from .lesson_count import MAX_RANGE_DAYS, count_lessons, match_subjects
 from .forecast import subject_forecasts
+from .proposals import compare as compare_proposal
 from .services import message_details
 
 _LOGGER = logging.getLogger(__name__)
@@ -476,6 +477,8 @@ class GradesTool(_LibrusTool):
                             "at_risk_of_failing": True if f.at_risk else None,
                             "dropped_recently": True if f.declining else None,
                             "teacher_proposed": f.proposed,
+                            # lower / same / higher than forecast_grade.
+                            "teacher_proposed_vs_forecast": compare_proposal(f.proposed, f),
                         }
                     )
                     for f in subject_forecasts(

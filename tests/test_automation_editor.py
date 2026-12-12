@@ -310,6 +310,16 @@ def test_logbook_lines() -> None:
     assert librus_logbook.describe(EVENT_NEW_GRADE, grade, "ru")["message"].startswith("новая оценка 5")
     assert librus_logbook.describe(EVENT_NEW_GRADE, grade, "de")["message"].startswith("neue Note 5")
     assert librus_logbook.describe(EVENT_NEW_GRADE, grade, "fr")["message"].startswith("nouvelle note 5")
+    # A proposal or a semester / year-end grade says so.
+    proposal = {**grade, "kind": "semester_proposition", "value": "4"}
+    assert (
+        librus_logbook.describe(EVENT_NEW_GRADE, proposal, "pl")["message"]
+        == "propozycja oceny semestralnej: 4 - Matematyka"
+    )
+    assert (
+        librus_logbook.describe(EVENT_NEW_GRADE, {**grade, "kind": "final"}, "en")["message"]
+        == "year-end grade: 5 - Matematyka"
+    )
     # Any other language: English.
     assert librus_logbook.describe(EVENT_NEW_GRADE, grade, "sv")["message"].startswith("new grade")
     # Every language has every phrase.

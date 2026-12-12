@@ -100,6 +100,7 @@ from .forecast import (
     subject_forecasts,
 )
 from .other_calendars import OtherActivity, async_other_activities
+from .proposals import proposals_summary
 from .subject_colors import palette_slots, parse_subject_colors, student_subjects
 from .school_day import (
     SchoolDay,
@@ -435,6 +436,7 @@ async def async_setup_entry(
         [
             LibrusOverallAverageSensor(coordinator, entry),
             LibrusGradeForecastSensor(coordinator, entry),
+            LibrusProposedGradesSensor(coordinator, entry),
             LibrusAttendanceSensor(coordinator, entry),
             LibrusUnexcusedAbsencesSensor(coordinator, entry),
             LibrusJustificationsSensor(coordinator, entry),
@@ -957,6 +959,61 @@ class LibrusGradeForecastSensor(LibrusSensorBase):
             "subjects": [f.as_dict() for f in forecasts],
         }
 
+
+
+class LibrusProposedGradesSensor(LibrusSensorBase):
+    """The teachers' proposed semester / year-end grades next to the
+    forecast: state = how many subjects have a proposal (0 most of the
+    year), attributes = each proposal with the forecast grade and whether it
+    is lower, the same or higher, the subjects still without one, and the
+    mean of the proposals. Semester proposals during semester 1, year-end
+    ones after it. See proposals.py."""
+
+    _attr_translation_key = "proposed_grades"
+    _unrecorded_attributes = frozenset(
+        {
+            "subjects",
+            "without_proposal",
+            "lower_than_forecast",
+            "higher_than_forecast",
+            "close_to_next_grade",
+        }
+    )
+
+    def __init__(self, coordinator: LibrusDataUpdateCoordinator, entry: LibrusConfigEntry) -> None:
+        super().__init__(coordinator, entry, "proposed_grades")
+
+    def _summary(self) -> dict[str, Any]:
+        data = self.coordinator.data
+        today = dt_util.now().date()
+        weighted = self._weighted
+        thresholds = self.coordinator.grade_thresholds
+        points = self.coordinator.point_grade_thresholds
+
+        def compute() -> dict[str, Any]:
+            forecasts = subject_forecasts(
+                data,
+                today,
+                thresholds,
+                weighted=weighted,
+                owner=self.coordinator.memo_owner,
+                point_thresholds=points,
+            )
+            return proposals_summary(data, today, forecasts)
+
+        return self._cached("proposals", (today, weighted, thresholds, points), compute)
+
+    @property
+    def native_value(self) -> int | None:
+        if self.coordinator.data is None:
+            return None
+        return int(self._summary()["count"])
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.coordinator.data is None:
+            return None
+        return {k: v for k, v in self._summary().items() if k != "count"}
 
 def _attendance_type(data: LibrusData, type_id: int | str | None) -> AttendanceTypeData | None:
     # type_id can now be a str (see AttendanceData.type_id) - `.get()` on
