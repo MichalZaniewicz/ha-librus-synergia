@@ -157,6 +157,7 @@ Thanks to everyone who [bought me a coffee](https://buymeacoffee.com/zanula) for
 
 - **Anonymous supporter**
 - **Anonymous supporter**
+- **Anonymous supporter**
 - **Kacpi**
 - **Anonymous supporter**
 - **Maciej Kozień**
