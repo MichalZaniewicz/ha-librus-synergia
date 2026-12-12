@@ -1,6 +1,6 @@
 """Repair issues for the Librus Synergia (unofficial) integration.
 
-Two issues, both raised/cleared from coordinator.py (see
+Three kinds of issue, both raised/cleared from coordinator.py (see
 `_check_school_year_rollover` and `_note_optional_endpoint_failure`/
 `_note_optional_endpoint_recovery` there for exactly when):
 
@@ -18,6 +18,16 @@ Two issues, both raised/cleared from coordinator.py (see
   confirmed real but simply disabled/empty for a given school for an
   entire year (see BACKLOG.md) - but a full week of unbroken failures is
   worth surfacing rather than staying silent in the debug log forever.
+- **unmatched_subject_names / unmatched_category_names /
+  unmatched_subject_colors / unmatched_point_thresholds** (fixable): lines
+  under Configure that match nothing. The fix opens a form (the `edit` step)
+  with the setting; only Save writes the option.
+
+Home Assistant starts a fix flow with `async_init(domain, data={"issue_id":
+...})`, and the flow manager hands that `data` to the first step as its
+`user_input`. So `init` never shows or saves anything itself: it only moves
+on to the step with the form (`confirm` / `edit`), which then sees `None` on
+its first call, as a form step should.
 """
 
 from __future__ import annotations
@@ -79,6 +89,13 @@ class LibrusUnmatchedSettingRepairFlow(RepairsFlow):
         self._kind = kind
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> dict[str, Any]:
+        # Home Assistant starts the flow with data={"issue_id": ...}, which
+        # arrives here as user_input - not a submitted form. Saving it as one
+        # emptied the colours / point scales and dropped the names typed in
+        # the fields. Go to the form step, which gets None the first time.
+        return await self.async_step_edit()
+
+    async def async_step_edit(self, user_input: dict[str, Any] | None = None) -> dict[str, Any]:
         # Imported here: config_flow imports the client library, repairs
         # loads with the integration.
         from .config_flow import kept_name_lines, names_schema, names_text
@@ -138,7 +155,7 @@ class LibrusUnmatchedSettingRepairFlow(RepairsFlow):
                 }
             )
         return self.async_show_form(
-            step_id="init", data_schema=schema, description_placeholders=placeholders
+            step_id="edit", data_schema=schema, description_placeholders=placeholders
         )
 
     def _issue_placeholders(self) -> dict[str, str]:

@@ -277,7 +277,7 @@
       "title": "Subject names for {student} don't match a subject",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Subject names",
             "description": "These lines under Configure → Subject and category names don't match a subject in Librus any more. The school may have renamed the subject:\n\n{lines}\n\nGive your names again below. An empty field keeps the Librus name; the lines above are dropped when you save."
           }
@@ -291,7 +291,7 @@
       "title": "Grade category names for {student} don't match a category",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Grade category names",
             "description": "These lines under Configure → Subject and category names don't match a grade category in Librus any more:\n\n{lines}\n\nGive your names again below. An empty field keeps the Librus name; the lines above are dropped when you save."
           }
@@ -305,7 +305,7 @@
       "title": "Subject colours for {student} don't work",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Subject colours",
             "description": "These lines under Configure → Settings → Subject colours match no subject or have no usable colour:\n\n{lines}\n\nThe student's subjects: {subjects}.\n\nFix or remove them below.",
             "data": {
@@ -322,7 +322,7 @@
       "title": "Point grade thresholds for {student} don't work",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Point grade thresholds per subject",
             "description": "These lines under Configure → Settings → Point grade thresholds per subject match no subject or don't have five percentages:\n\n{lines}\n\nThe student's subjects: {subjects}.\n\nFix or remove them below.",
             "data": {

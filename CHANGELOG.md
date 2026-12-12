@@ -24,6 +24,13 @@
 - The weekly AI summary sees the proposals (`grade_proposals`), and Assist's
   grades tool says how each proposal compares with the forecast.
 
+### Fixed
+- **The Fix button on the unmatched-settings repairs** (subject and category
+  names, subject colours, point grade thresholds per subject) showed no form
+  and saved right away: the subject colours or point thresholds were emptied
+  and the names typed for the subjects could be lost. It now opens the form,
+  and only Save writes the option.
+
 ## 0.12.62
 
 ### Fixed

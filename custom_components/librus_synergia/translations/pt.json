@@ -277,7 +277,7 @@
       "title": "Os nomes das disciplinas de {student} não correspondem a nenhuma disciplina",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Nomes das disciplinas",
             "description": "Estas linhas em Configurar → Nomes das disciplinas e categorias já não correspondem a nenhuma disciplina no Librus. A escola pode ter mudado o nome da disciplina:\n\n{lines}\n\nIndique novamente os seus nomes abaixo. Um campo vazio mantém o nome do Librus; as linhas acima são descartadas ao guardar."
           }
@@ -291,7 +291,7 @@
       "title": "Os nomes das categorias de notas de {student} não correspondem a nenhuma categoria",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Nomes das categorias de notas",
             "description": "Estas linhas em Configurar → Nomes das disciplinas e categorias já não correspondem a nenhuma categoria de notas no Librus:\n\n{lines}\n\nIndique novamente os seus nomes abaixo. Um campo vazio mantém o nome do Librus; as linhas acima são descartadas ao guardar."
           }
@@ -305,7 +305,7 @@
       "title": "As cores das disciplinas de {student} não funcionam",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Cores das disciplinas",
             "description": "Estas linhas em Configurar → Definições → Cores das disciplinas não correspondem a nenhuma disciplina ou não têm uma cor válida:\n\n{lines}\n\nAs disciplinas do aluno: {subjects}.\n\nCorrija-as ou remova-as abaixo.",
             "data": {
@@ -322,7 +322,7 @@
       "title": "Os limiares de notas por pontos de {student} não funcionam",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Limiares de notas por pontos por disciplina",
             "description": "Estas linhas em Configurar → Definições → Limiares de notas por pontos por disciplina não correspondem a nenhuma disciplina ou não têm cinco percentagens:\n\n{lines}\n\nAs disciplinas do aluno: {subjects}.\n\nCorrija-as ou remova-as abaixo.",
             "data": {

@@ -277,7 +277,7 @@
       "title": "Nazwy przedmiotów ucznia {student} nie pasują do przedmiotu",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Nazwy przedmiotów",
             "description": "Te linie w Konfiguruj → Nazwy przedmiotów i kategorii nie pasują już do żadnego przedmiotu w Librusie. Szkoła mogła zmienić nazwę przedmiotu:\n\n{lines}\n\nWpisz swoje nazwy jeszcze raz poniżej. Puste pole zostawia nazwę z Librusa; linie powyżej znikną po zapisaniu."
           }
@@ -291,7 +291,7 @@
       "title": "Nazwy kategorii ocen ucznia {student} nie pasują do kategorii",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Nazwy kategorii ocen",
             "description": "Te linie w Konfiguruj → Nazwy przedmiotów i kategorii nie pasują już do żadnej kategorii ocen w Librusie:\n\n{lines}\n\nWpisz swoje nazwy jeszcze raz poniżej. Puste pole zostawia nazwę z Librusa; linie powyżej znikną po zapisaniu."
           }
@@ -305,7 +305,7 @@
       "title": "Kolory przedmiotów ucznia {student} nie działają",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Kolory przedmiotów",
             "description": "Te linie w Konfiguruj → Ustawienia → Kolory przedmiotów nie pasują do żadnego przedmiotu albo nie mają poprawnego koloru:\n\n{lines}\n\nPrzedmioty ucznia: {subjects}.\n\nPopraw albo usuń je poniżej.",
             "data": {
@@ -322,7 +322,7 @@
       "title": "Progi ocen punktowych ucznia {student} nie działają",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Progi ocen punktowych dla przedmiotów",
             "description": "Te linie w Konfiguruj → Ustawienia → Progi ocen punktowych dla przedmiotów nie pasują do żadnego przedmiotu albo nie mają pięciu procentów:\n\n{lines}\n\nPrzedmioty ucznia: {subjects}.\n\nPopraw albo usuń je poniżej.",
             "data": {

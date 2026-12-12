@@ -277,7 +277,7 @@
       "title": "Les noms de matières de {student} ne correspondent à aucune matière",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Noms des matières",
             "description": "Ces lignes dans Configurer → Noms des matières et des catégories ne correspondent plus à une matière dans Librus. L'école a peut-être renommé la matière :\n\n{lines}\n\nIndiquez à nouveau vos noms ci-dessous. Un champ vide garde le nom de Librus ; les lignes ci-dessus sont supprimées à l'enregistrement."
           }
@@ -291,7 +291,7 @@
       "title": "Les noms de catégories de notes de {student} ne correspondent à aucune catégorie",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Noms des catégories de notes",
             "description": "Ces lignes dans Configurer → Noms des matières et des catégories ne correspondent plus à une catégorie de notes dans Librus :\n\n{lines}\n\nIndiquez à nouveau vos noms ci-dessous. Un champ vide garde le nom de Librus ; les lignes ci-dessus sont supprimées à l'enregistrement."
           }
@@ -305,7 +305,7 @@
       "title": "Les couleurs des matières de {student} ne fonctionnent pas",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Couleurs des matières",
             "description": "Ces lignes dans Configurer → Paramètres → Couleurs des matières ne correspondent à aucune matière ou n'ont pas de couleur valide :\n\n{lines}\n\nLes matières de l'élève : {subjects}.\n\nCorrigez-les ou supprimez-les ci-dessous.",
             "data": {
@@ -322,7 +322,7 @@
       "title": "Les seuils des notes en points de {student} ne fonctionnent pas",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Seuils des notes en points par matière",
             "description": "Ces lignes dans Configurer → Paramètres → Seuils des notes en points par matière ne correspondent à aucune matière ou n'ont pas cinq pourcentages :\n\n{lines}\n\nLes matières de l'élève : {subjects}.\n\nCorrigez-les ou supprimez-les ci-dessous.",
             "data": {

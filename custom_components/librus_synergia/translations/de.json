@@ -277,7 +277,7 @@
       "title": "Fachnamen von {student} passen zu keinem Fach",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Fachnamen",
             "description": "Diese Zeilen unter Konfigurieren → Fach- und Kategorienamen passen zu keinem Fach in Librus mehr. Vielleicht hat die Schule das Fach umbenannt:\n\n{lines}\n\nGib deine Namen unten noch einmal ein. Ein leeres Feld behält den Librus-Namen; die Zeilen oben werden beim Speichern entfernt."
           }
@@ -291,7 +291,7 @@
       "title": "Notenkategorienamen von {student} passen zu keiner Kategorie",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Notenkategorienamen",
             "description": "Diese Zeilen unter Konfigurieren → Fach- und Kategorienamen passen zu keiner Notenkategorie in Librus mehr:\n\n{lines}\n\nGib deine Namen unten noch einmal ein. Ein leeres Feld behält den Librus-Namen; die Zeilen oben werden beim Speichern entfernt."
           }
@@ -305,7 +305,7 @@
       "title": "Fachfarben von {student} funktionieren nicht",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Fachfarben",
             "description": "Diese Zeilen unter Konfigurieren → Einstellungen → Fachfarben passen zu keinem Fach oder enthalten keine gültige Farbe:\n\n{lines}\n\nDie Fächer des Schülers: {subjects}.\n\nKorrigiere oder entferne sie unten.",
             "data": {
@@ -322,7 +322,7 @@
       "title": "Punktenoten-Schwellen von {student} funktionieren nicht",
       "fix_flow": {
         "step": {
-          "init": {
+          "edit": {
             "title": "Punktenoten-Schwellen pro Fach",
             "description": "Diese Zeilen unter Konfigurieren → Einstellungen → Punktenoten-Schwellen pro Fach passen zu keinem Fach oder enthalten nicht fünf Prozentwerte:\n\n{lines}\n\nDie Fächer des Schülers: {subjects}.\n\nKorrigiere oder entferne sie unten.",
             "data": {
