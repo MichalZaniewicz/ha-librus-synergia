@@ -173,6 +173,20 @@ forecast_changed:
             - down
     subject: *subject
 
+child_status_changed:
+  target: *target
+  fields:
+    to:
+      required: false
+      selector:
+        select:
+          multiple: true
+          translation_key: child_status_level
+          options:
+            - ok
+            - attention
+            - problem
+
 new_school_trip:
   target: *target
 

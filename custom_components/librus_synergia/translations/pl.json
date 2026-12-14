@@ -101,6 +101,7 @@
           "hide_empty_subjects": "Ukryj przedmioty bez ocen",
           "merge_parallel_lessons": "Łącz lekcje odbywające się w tym samym czasie",
           "extra_activities": "Zajęcia spoza planu lekcji",
+          "status_rules": "Co liczy się do statusu dziecka",
           "extra_calendars": "Dodatkowe kalendarze z zajęciami",
           "subject_colors": "Kolory przedmiotów",
           "calendar_emoji": "Emoji w tytułach kalendarza",
@@ -129,6 +130,7 @@
           "calendar_emoji": "Emoji przed wpisami w kalendarzach planu lekcji i terminarza, np. „📐 Matematyka” albo „📝 [Sprawdzian] Chemia: ...” - łatwiej czytać na telefonie i zegarku. Używa go też akcja Kopiuj do kalendarza. Karty pokazują tytuł bez emoji.",
           "merge_parallel_lessons": "Lekcje o tej samej godzinie rozpoczęcia i zakończenia (np. przedmiot i Wspomaganie albo grupy) są jednym wpisem w kalendarzu planu lekcji, np. „Edukacja wczesnoszkolna + Wspomaganie”. Odwołana lekcja i jej zastępstwo zawsze zostają osobno.",
           "extra_activities": "Pokazywane w kalendarzu planu lekcji obok lekcji, z własnymi godzinami, nauczycielem i salą. To dodatkowe listy ze strony planu lekcji w Synergii: zajęcia dodatkowe, zindywidualizowana ścieżka kształcenia (ZŚK) i nauczanie indywidualne (NI). Odznacz te, których nie chcesz; szkoła, która ich nie prowadzi, po prostu ich nie ma.",
+          "status_rules": "Sensor Status dziecka pokazuje OK, Uwagę albo Problem - najgorszy z tych powodów. Odznacz te, które nie mają się liczyć.",
           "extra_calendars": "Twoje kalendarze (Local Calendar, Google, ...) z zajęciami, których nie ma w Librusie: koło, świetlica, basen. Ich wydarzenia z godziną pojawiają się w kalendarzu planu lekcji jako zajęcia spoza planu, więc pokazują je też karty (plan tygodnia, dzisiejsze lekcje, jutro, godziny w szkole). Wydarzenia całodniowe są pomijane. Nie przesuwają Początku i Końca lekcji ani Na lekcjach - te idą za lekcjami. Widzą je też Assist i cotygodniowe podsumowanie AI.",
           "subject_colors": "Karty dają każdemu przedmiotowi własny kolor, taki sam w każdej karcie. Żeby wybrać kolory samemu, wpisz jeden przedmiot w linii: \"Matematyka: #2563eb\" (nazwa jak w Librusie - wielkość liter i polskie znaki bez znaczenia - i dowolny kolor CSS: #2563eb, teal, rgb(37 99 235)). Puste pole: kolory automatyczne.",
           "smart_polling": "Oszczędza zapytania, kiedy nic się nie dzieje. W dni szkolne od 6:00 do 22:00 dane odświeżają się co interwał ustawiony wyżej. W dzień bez lekcji (weekend, ferie) najwyżej raz na godzinę, a w nocy (22:00-6:00) najwyżej co 3 godziny. Akcja Odśwież (librus_synergia.refresh) zawsze pobiera od razu. Godziny ciszy poniżej, jeśli włączone, nadal działają.",
@@ -197,6 +199,8 @@
         "changed": "Inny status"
       }
     },
+    "status_rules": { "options": { "grade_risk": "Zagrożenie oceną 1 (problem)", "subject_attendance": "Frekwencja z przedmiotu poniżej 50% (problem)", "justification_overdue": "Nieusprawiedliwione dłużej niż tydzień (problem)", "absence_limit": "Wykorzystany limit nieobecności z przedmiotu (problem)", "exam_soon": "Sprawdzian lub kartkówka w ciągu 24 godz.", "justification_due": "Nieobecności do usprawiedliwienia", "low_grade": "Ocena 1 lub 2 z ostatnich 3 dni", "negative_note": "Uwaga negatywna z ostatnich 7 dni", "few_absences_left": "Zostały 3 lub mniej nieobecności z przedmiotu", "unread_message": "Wiadomość nieprzeczytana dłużej niż 2 dni" } },
+    "child_status_level": { "options": { "ok": "OK", "attention": "Uwaga", "problem": "Problem" } },
     "forecast_direction": {
       "options": {
         "up": "W górę",
@@ -369,6 +373,7 @@
       "announcement_event": { "name": "Nowe ogłoszenie", "state_attributes": { "event_type": { "state": { "new_announcement": "Nowe ogłoszenie" } } } },
       "message_event": { "name": "Nowa wiadomość", "state_attributes": { "event_type": { "state": { "new_message": "Nowa wiadomość" } } } },
       "message_read_event": { "name": "Wiadomość przeczytana", "state_attributes": { "event_type": { "state": { "read": "Przeczytana" } } } },
+      "child_status_event": { "name": "Zmiana statusu dziecka", "state_attributes": { "event_type": { "state": { "ok": "OK", "attention": "Uwaga", "problem": "Problem" } } } },
       "forecast_event": { "name": "Zmiana prognozy oceny", "state_attributes": { "event_type": { "state": { "up": "W górę", "down": "W dół" } } } },
       "achievement_event": { "name": "Nowe osiągnięcie", "state_attributes": { "event_type": { "state": { "unlocked": "Odblokowane" } } } }
     },
@@ -392,6 +397,7 @@
       "cancelled_lessons": { "name": "Odwołane lekcje w tym roku" },
       "justifications": { "name": "Usprawiedliwienia" },
       "point_grades": { "name": "Oceny punktowe" },
+      "child_status": { "name": "Status dziecka", "state": { "ok": "OK", "attention": "Uwaga", "problem": "Problem" } },
       "status": { "name": "Status połączenia", "state": { "ok": "OK", "degraded": "Częściowo z zapisanych danych", "stale": "Librus nie odpowiada", "error": "Błąd" } },
       "last_update": { "name": "Ostatnia udana aktualizacja" },
       "weekly_summary": { "name": "Podsumowanie tygodnia" },
@@ -798,6 +804,7 @@
         }
       }
     },
+    "child_status_changed": { "name": "Zmiana statusu dziecka", "description": "Status dziecka zmienia się między OK, Uwagą i Problemem.", "fields": { "to": { "name": "Nowy status", "description": "Tylko gdy zmieni się na jeden z tych. Puste: każda zmiana." } } },
     "forecast_changed": {
       "name": "Zmiana prognozy oceny",
       "description": "Prognozowana ocena na świadectwie z przedmiotu idzie w górę albo w dół.",

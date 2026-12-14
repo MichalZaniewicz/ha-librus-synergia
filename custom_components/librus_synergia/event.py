@@ -24,6 +24,7 @@ from . import LibrusConfigEntry, librus_device_info
 from .const import (
     EVENT_ACHIEVEMENT_UNLOCKED,
     EVENT_AGENDA_CHANGED,
+    EVENT_CHILD_STATUS_CHANGED,
     EVENT_FORECAST_CHANGED,
     EVENT_GRADE_CHANGED,
     EVENT_JUSTIFICATION_STATUS,
@@ -142,6 +143,12 @@ DESCRIPTIONS: tuple[LibrusEventDescription, ...] = (
         EVENT_FORECAST_CHANGED,
         ("up", "down"),
         lambda d: "up" if d.get("direction") == "up" else "down",
+    ),
+    LibrusEventDescription(
+        "child_status",
+        EVENT_CHILD_STATUS_CHANGED,
+        ("ok", "attention", "problem"),
+        lambda d: str(d.get("to") or "ok"),
     ),
     LibrusEventDescription(
         "achievement",

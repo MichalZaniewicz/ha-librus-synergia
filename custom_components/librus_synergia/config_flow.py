@@ -100,6 +100,7 @@ from .const import (
     CONF_QUIET_HOURS_START,
     CONF_SESSION_LOGGED_IN_AT,
     CONF_SMART_POLLING,
+    CONF_STATUS_RULES,
     CONF_STUDENT_NUMBER,
     DEFAULT_AI_AUDIENCE,
     DEFAULT_AI_INCLUDE_MESSAGES,
@@ -132,6 +133,7 @@ from .const import (
     MIN_MESSAGES_COUNT,
     MIN_SCAN_INTERVAL_MINUTES,
 )
+from .child_status import STATUS_RULES
 from .forecast import DEFAULT_GRADE_THRESHOLDS
 
 _LOGGER = logging.getLogger(__name__)
@@ -568,6 +570,17 @@ class LibrusSynergiaOptionsFlow(OptionsFlow):
                         multiple=True,
                         mode=SelectSelectorMode.LIST,
                         translation_key=CONF_EXTRA_ACTIVITIES,
+                    )
+                ),
+                vol.Required(
+                    CONF_STATUS_RULES,
+                    default=options.get(CONF_STATUS_RULES, list(STATUS_RULES)),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(STATUS_RULES),
+                        multiple=True,
+                        mode=SelectSelectorMode.LIST,
+                        translation_key=CONF_STATUS_RULES,
                     )
                 ),
                 vol.Optional(

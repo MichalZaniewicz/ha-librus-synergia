@@ -25,6 +25,7 @@ from .const import (
     DOMAIN,
     EVENT_ACHIEVEMENT_UNLOCKED,
     EVENT_AGENDA_CHANGED,
+    EVENT_CHILD_STATUS_CHANGED,
     EVENT_FORECAST_CHANGED,
     EVENT_GRADE_CHANGED,
     EVENT_JUSTIFICATION_STATUS,
@@ -78,6 +79,7 @@ _WORDS: dict[str, dict[str, str]] = {
         "library_returned": "returned to the library", "library_lent": "borrowed from the library",
         "read_by": "{who} read your message", "read": "your message was read",
         "badge": "badge earned", "summary": "weekly summary ready",
+        "child_status": "child status", "status_ok": "OK", "status_attention": "attention", "status_problem": "problem",
         "for_parent": " (for the parent)", "for_student": " (for the student)",
     },
     "pl": {
@@ -103,6 +105,7 @@ _WORDS: dict[str, dict[str, str]] = {
         "library_returned": "oddana do biblioteki", "library_lent": "wypożyczona z biblioteki",
         "read_by": "wiadomość przeczytana przez {who}", "read": "wiadomość przeczytana",
         "badge": "zdobyta odznaka", "summary": "podsumowanie tygodnia gotowe",
+        "child_status": "status dziecka", "status_ok": "OK", "status_attention": "uwaga", "status_problem": "problem",
         "for_parent": " (dla rodzica)", "for_student": " (dla ucznia)",
     },
     "uk": {
@@ -130,6 +133,7 @@ _WORDS: dict[str, dict[str, str]] = {
         "library_returned": "повернено до бібліотеки", "library_lent": "взято в бібліотеці",
         "read_by": "{who} прочитав(-ла) ваше повідомлення", "read": "ваше повідомлення прочитано",
         "badge": "отримано значок", "summary": "підсумок тижня готовий",
+        "child_status": "статус дитини", "status_ok": "OK", "status_attention": "увага", "status_problem": "проблема",
         "for_parent": " (для батьків)", "for_student": " (для учня)",
     },
     "pt": {
@@ -155,6 +159,7 @@ _WORDS: dict[str, dict[str, str]] = {
         "library_returned": "devolvido à biblioteca", "library_lent": "emprestado pela biblioteca",
         "read_by": "{who} leu a sua mensagem", "read": "a sua mensagem foi lida",
         "badge": "distintivo conquistado", "summary": "resumo da semana pronto",
+        "child_status": "estado da criança", "status_ok": "OK", "status_attention": "atenção", "status_problem": "problema",
         "for_parent": " (para o encarregado de educação)", "for_student": " (para o aluno)",
     },
     "ru": {
@@ -182,6 +187,7 @@ _WORDS: dict[str, dict[str, str]] = {
         "library_returned": "возвращено в библиотеку", "library_lent": "взято в библиотеке",
         "read_by": "{who} прочитал(-а) ваше сообщение", "read": "ваше сообщение прочитано",
         "badge": "получен значок", "summary": "итоги недели готовы",
+        "child_status": "статус ребёнка", "status_ok": "OK", "status_attention": "внимание", "status_problem": "проблема",
         "for_parent": " (для родителей)", "for_student": " (для ученика)",
     },
     "de": {
@@ -208,6 +214,7 @@ _WORDS: dict[str, dict[str, str]] = {
         "library_lent": "aus der Bibliothek ausgeliehen",
         "read_by": "{who} hat deine Nachricht gelesen", "read": "deine Nachricht wurde gelesen",
         "badge": "Abzeichen erhalten", "summary": "Wochenzusammenfassung fertig",
+        "child_status": "Status des Kindes", "status_ok": "OK", "status_attention": "Achtung", "status_problem": "Problem",
         "for_parent": " (für die Eltern)", "for_student": " (für Schüler/in)",
     },
     "fr": {
@@ -233,6 +240,7 @@ _WORDS: dict[str, dict[str, str]] = {
         "library_returned": "rendu à la bibliothèque", "library_lent": "emprunté à la bibliothèque",
         "read_by": "{who} a lu votre message", "read": "votre message a été lu",
         "badge": "badge obtenu", "summary": "résumé de la semaine prêt",
+        "child_status": "statut de l'enfant", "status_ok": "OK", "status_attention": "attention", "status_problem": "problème",
         "for_parent": " (pour le parent)", "for_student": " (pour l'élève)",
     },
 }
@@ -401,6 +409,16 @@ def _summary(d: Mapping[str, Any], w: _Words) -> str:
     return f"{head}: {_short(d.get('headline'))}" if d.get("headline") else head
 
 
+
+def _child_status(d: Mapping[str, Any], w: _Words) -> str:
+    level = str(d.get("to") or "ok")
+    word = w["status_" + level] if level in ("ok", "attention", "problem") else level
+    head = f"{w['child_status']}: {word}"
+    reasons = d.get("reasons") or []
+    first = reasons[0].get("text") if reasons and isinstance(reasons[0], Mapping) else None
+    return f"{head} - {_short(first)}" if first else head
+
+
 # event -> (message builder, icon)
 DESCRIBERS: dict[str, tuple[Callable[[Mapping[str, Any], _Words], str], str]] = {
     EVENT_NEW_GRADE: (_grade, "mdi:numeric-6-box-outline"),
@@ -416,6 +434,7 @@ DESCRIBERS: dict[str, tuple[Callable[[Mapping[str, Any], _Words], str], str]] = 
     EVENT_GRADE_CHANGED: (_grade_change, "mdi:pencil-circle-outline"),
     EVENT_JUSTIFICATION_STATUS: (_justification, "mdi:file-check-outline"),
     EVENT_FORECAST_CHANGED: (_forecast, "mdi:crystal-ball"),
+    EVENT_CHILD_STATUS_CHANGED: (_child_status, "mdi:shield-account-outline"),
     EVENT_NEW_SCHOOL_TRIP: (_trip, "mdi:bus-school"),
     EVENT_NEW_SCHOOL_DOCUMENT: (_document, "mdi:file-document-outline"),
     EVENT_LIBRARY_CHANGED: (_library, "mdi:bookshelf"),

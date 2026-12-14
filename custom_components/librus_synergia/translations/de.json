@@ -101,6 +101,7 @@
           "hide_empty_subjects": "Fächer ohne Noten ausblenden",
           "merge_parallel_lessons": "Gleichzeitige Stunden zusammenführen",
           "extra_activities": "Aktivitäten außerhalb des Stundenplans",
+          "status_rules": "Was in den Status des Kindes einfließt",
           "extra_calendars": "Weitere Kalender mit Aktivitäten",
           "subject_colors": "Fachfarben",
           "calendar_emoji": "Emoji in Kalendertiteln",
@@ -129,6 +130,7 @@
           "calendar_emoji": "Ein Emoji vor Einträgen der Kalender Stundenplan und Terminkalender, z. B. \"📐 Matematyka\" oder \"📝 [Sprawdzian] Chemia: ...\" - besser lesbar auf Handy oder Uhr. Wird auch von der Aktion In Kalender kopieren verwendet. Die Begleitkarten zeigen den Titel ohne Emoji.",
           "merge_parallel_lessons": "Stunden mit gleichem Beginn und Ende (z. B. ein Fach plus Wspomaganie oder geteilte Gruppen) erscheinen als ein Eintrag im Kalender Stundenplan, z. B. \"Edukacja wczesnoszkolna + Wspomaganie\". Eine ausgefallene Stunde und ihre Vertretung bleiben immer getrennt.",
           "extra_activities": "Werden im Kalender Stundenplan neben den Stunden angezeigt, mit eigenen Zeiten, Lehrkraft und Raum. Das sind die zusätzlichen Listen der Stundenplanseite von Synergia: zusätzliche Aktivitäten, der individualisierte Lernweg (ZŚK) und Einzelunterricht (NI). Entferne das Häkchen bei allem, was du nicht möchtest; eine Schule ohne diese Angebote hat einfach keine.",
+          "status_rules": "Der Sensor Status des Kindes zeigt OK, Achtung oder Problem - den schlimmsten dieser Gründe. Entferne das Häkchen bei allem, was nicht zählen soll.",
           "extra_calendars": "Deine eigenen Kalender (Local Calendar, Google, ...) mit Aktivitäten, die Librus nicht kennt: eine AG, Hortbetreuung, ein Sportkurs. Ihre Termine mit Uhrzeit erscheinen im Kalender Stundenplan als Aktivitäten außerhalb des Stundenplans, sodass auch die Begleitkarten (Wochenstundenplan, heutige Stunden, morgen, Zeiten in der Schule) sie zeigen. Ganztägige Termine werden ausgelassen. Unterrichtsbeginn / Unterrichtsende und In der Schule verschieben sie nicht; diese richten sich nach den Stunden. Assist und die wöchentliche KI-Zusammenfassung sehen sie auch.",
           "subject_colors": "Die Begleitkarten geben jedem Fach eine eigene Farbe, in jeder Karte dieselbe. Um selbst welche zu wählen, schreibe ein Fach pro Zeile: \"Matematyka: #2563eb\" (der Name wie in Librus - Groß-/Kleinschreibung und polnische Buchstaben spielen keine Rolle - und eine beliebige CSS-Farbe: #2563eb, teal, rgb(37 99 235)). Leer lassen für die automatischen Farben.",
           "smart_polling": "Spart Anfragen, wenn nichts passiert. An Schultagen zwischen 06:00 und 22:00 werden die Daten im oben eingestellten Abfrageintervall aktualisiert. An einem Tag ohne Unterricht (Wochenende, Ferien) höchstens einmal pro Stunde und nachts (22:00-06:00) höchstens alle 3 Stunden. Die Aktion Jetzt aktualisieren (librus_synergia.refresh) ruft immer sofort ab. Die Ruhezeiten unten gelten weiterhin, falls eingeschaltet.",
@@ -197,6 +199,8 @@
         "changed": "Anderer Status"
       }
     },
+    "status_rules": { "options": { "grade_risk": "Gefahr einer 1 (Problem)", "subject_attendance": "Anwesenheit in einem Fach unter 50 % (Problem)", "justification_overdue": "Über eine Woche unentschuldigt (Problem)", "absence_limit": "Keine Fehlstunden mehr übrig in einem Fach (Problem)", "exam_soon": "Klassenarbeit oder Test in 24 Std.", "justification_due": "Zu entschuldigende Fehlzeiten", "low_grade": "Eine 1 oder 2 in den letzten 3 Tagen", "negative_note": "Negativer Vermerk in den letzten 7 Tagen", "few_absences_left": "Höchstens 3 Fehlstunden übrig in einem Fach", "unread_message": "Nachricht seit über 2 Tagen ungelesen" } },
+    "child_status_level": { "options": { "ok": "OK", "attention": "Achtung", "problem": "Problem" } },
     "forecast_direction": {
       "options": {
         "up": "Steigend",
@@ -369,6 +373,7 @@
       "announcement_event": { "name": "Neue Ankündigung", "state_attributes": { "event_type": { "state": { "new_announcement": "Neue Ankündigung" } } } },
       "message_event": { "name": "Neue Nachricht", "state_attributes": { "event_type": { "state": { "new_message": "Neue Nachricht" } } } },
       "message_read_event": { "name": "Nachricht gelesen", "state_attributes": { "event_type": { "state": { "read": "Gelesen" } } } },
+      "child_status_event": { "name": "Status des Kindes geändert", "state_attributes": { "event_type": { "state": { "ok": "OK", "attention": "Achtung", "problem": "Problem" } } } },
       "forecast_event": { "name": "Notenprognose geändert", "state_attributes": { "event_type": { "state": { "up": "Steigend", "down": "Fallend" } } } },
       "achievement_event": { "name": "Erfolg freigeschaltet", "state_attributes": { "event_type": { "state": { "unlocked": "Freigeschaltet" } } } }
     },
@@ -392,6 +397,7 @@
       "cancelled_lessons": { "name": "Ausgefallene Stunden dieses Jahr" },
       "justifications": { "name": "Entschuldigungen" },
       "point_grades": { "name": "Punktenoten" },
+      "child_status": { "name": "Status des Kindes", "state": { "ok": "OK", "attention": "Achtung", "problem": "Problem" } },
       "status": { "name": "Verbindungsstatus", "state": { "ok": "OK", "degraded": "Teils aus gespeicherten Daten", "stale": "Librus antwortet nicht", "error": "Fehler" } },
       "last_update": { "name": "Letzte erfolgreiche Aktualisierung" },
       "weekly_summary": { "name": "Wochenzusammenfassung" },
@@ -798,6 +804,7 @@
         }
       }
     },
+    "child_status_changed": { "name": "Status des Kindes geändert", "description": "Der Status des Kindes wechselt zwischen OK, Achtung und Problem.", "fields": { "to": { "name": "Neuer Status", "description": "Nur bei einem Wechsel zu einem davon. Leer: jeder Wechsel." } } },
     "forecast_changed": {
       "name": "Prognostizierte Note geändert",
       "description": "Die prognostizierte Zeugnisnote eines Fachs geht nach oben oder unten.",

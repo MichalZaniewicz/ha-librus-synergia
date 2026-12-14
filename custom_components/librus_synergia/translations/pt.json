@@ -101,6 +101,7 @@
           "hide_empty_subjects": "Ocultar disciplinas sem notas",
           "merge_parallel_lessons": "Juntar aulas à mesma hora",
           "extra_activities": "Atividades fora do horário",
+          "status_rules": "O que conta para o estado da criança",
           "extra_calendars": "Outros calendários com atividades",
           "subject_colors": "Cores das disciplinas",
           "calendar_emoji": "Emoji nos títulos do calendário",
@@ -129,6 +130,7 @@
           "calendar_emoji": "Um emoji antes das entradas dos calendários do horário e do Terminarz (agenda), p. ex. \"📐 Matematyka\" ou \"📝 [Sprawdzian] Chemia: ...\" - mais fácil de ler num telemóvel ou num relógio. Também é usado pela ação Copiar para o calendário. Os cartões complementares mostram o título sem ele.",
           "merge_parallel_lessons": "Aulas com o mesmo início e fim (p. ex. uma disciplina mais Wspomaganie (apoio), ou grupos separados) aparecem como uma única entrada no calendário do horário, p. ex. \"Edukacja wczesnoszkolna + Wspomaganie\". Uma aula cancelada e a sua substituição ficam sempre separadas.",
           "extra_activities": "Mostradas no calendário do horário ao lado das aulas, com as suas próprias horas, professor e sala. São as listas adicionais da página do horário do Synergia: atividades extra, o percurso de aprendizagem individualizado (ZŚK) e o ensino individual (NI). Desmarque as que não quer; uma escola sem elas simplesmente não as tem.",
+          "status_rules": "O sensor Estado da criança mostra OK, Atenção ou Problema - o pior destes motivos. Desmarque os que não devem contar.",
           "extra_calendars": "Calendários seus (Local Calendar, Google, ...) com atividades que o Librus não conhece: um clube depois das aulas, o ATL, uma aula de desporto. Os seus eventos com hora aparecem no calendário do horário como atividades fora do horário, por isso os cartões complementares (horário semanal, aulas de hoje, amanhã, horas na escola) também os mostram. Os eventos de dia inteiro são ignorados. Não alteram Início das aulas / Fim das aulas nem Na escola, que seguem as aulas. O Assist e o resumo semanal com IA também as veem.",
           "subject_colors": "Os cartões complementares dão a cada disciplina a sua própria cor, a mesma em todos os cartões. Para escolher algumas, escreva uma disciplina por linha: \"Matematyka: #2563eb\" (o nome como no Librus - maiúsculas e letras polacas não importam - e qualquer cor CSS: #2563eb, teal, rgb(37 99 235)). Deixe vazio para cores automáticas.",
           "smart_polling": "Poupa pedidos quando nada está a acontecer. Em dias de aulas, entre as 06:00 e as 22:00, os dados são atualizados com o intervalo de consulta acima. Num dia sem aulas (fim de semana, férias) no máximo uma vez por hora, e à noite (22:00-06:00) no máximo de 3 em 3 horas. A ação Atualizar (librus_synergia.refresh) obtém sempre de imediato. As horas de silêncio abaixo, se ativadas, continuam a aplicar-se.",
@@ -197,6 +199,8 @@
         "changed": "Outro estado"
       }
     },
+    "status_rules": { "options": { "grade_risk": "Risco de nota 1 (problema)", "subject_attendance": "Assiduidade a uma disciplina abaixo de 50% (problema)", "justification_overdue": "Falta por justificar há mais de uma semana (problema)", "absence_limit": "Sem faltas disponíveis numa disciplina (problema)", "exam_soon": "Teste ou mini-teste nas próximas 24 h", "justification_due": "Faltas por justificar", "low_grade": "Um 1 ou 2 nos últimos 3 dias", "negative_note": "Apontamento negativo nos últimos 7 dias", "few_absences_left": "3 ou menos faltas disponíveis numa disciplina", "unread_message": "Mensagem por ler há mais de 2 dias" } },
+    "child_status_level": { "options": { "ok": "OK", "attention": "Atenção", "problem": "Problema" } },
     "forecast_direction": {
       "options": {
         "up": "Subiu",
@@ -369,6 +373,7 @@
       "announcement_event": { "name": "Novo anúncio", "state_attributes": { "event_type": { "state": { "new_announcement": "Novo anúncio" } } } },
       "message_event": { "name": "Nova mensagem", "state_attributes": { "event_type": { "state": { "new_message": "Nova mensagem" } } } },
       "message_read_event": { "name": "Mensagem lida", "state_attributes": { "event_type": { "state": { "read": "Lida" } } } },
+      "child_status_event": { "name": "Estado da criança alterado", "state_attributes": { "event_type": { "state": { "ok": "OK", "attention": "Atenção", "problem": "Problema" } } } },
       "forecast_event": { "name": "Previsão de nota alterada", "state_attributes": { "event_type": { "state": { "up": "Subiu", "down": "Desceu" } } } },
       "achievement_event": { "name": "Conquista desbloqueada", "state_attributes": { "event_type": { "state": { "unlocked": "Desbloqueada" } } } }
     },
@@ -392,6 +397,7 @@
       "cancelled_lessons": { "name": "Aulas canceladas este ano" },
       "justifications": { "name": "Justificações de faltas" },
       "point_grades": { "name": "Notas por pontos" },
+      "child_status": { "name": "Estado da criança", "state": { "ok": "OK", "attention": "Atenção", "problem": "Problema" } },
       "status": { "name": "Estado da ligação", "state": { "ok": "OK", "degraded": "Em parte a partir de dados guardados", "stale": "O Librus não responde", "error": "Erro" } },
       "last_update": { "name": "Última atualização bem-sucedida" },
       "weekly_summary": { "name": "Resumo semanal" },
@@ -798,6 +804,7 @@
         }
       }
     },
+    "child_status_changed": { "name": "Estado da criança alterado", "description": "O estado da criança muda entre OK, Atenção e Problema.", "fields": { "to": { "name": "Novo estado", "description": "Só quando muda para um destes. Vazio: qualquer mudança." } } },
     "forecast_changed": {
       "name": "Previsão de nota alterada",
       "description": "A nota prevista na pauta de uma disciplina sobe ou desce.",

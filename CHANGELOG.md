@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Child status, one sensor for "does anything need a parent?".** A new
+  **Child status** sensor is OK, Attention or Problem - the worst of its
+  reasons, listed in `reasons` (rule, level, subject, date, count, and a
+  ready-made `text` in the Home Assistant language). Problems: a forecast
+  1, a subject under 50% attendance, an absence unexcused for over a week,
+  no absences left in a subject this semester. Attention: a test or quiz
+  within 24 hours, absences to excuse, a 1 or 2 in the last 3 days, a
+  negative note in the last 7 days, 3 or fewer absences left in a subject,
+  a message unread for over 2 days. Pick which count under Configure
+  ("What counts towards the child status", changes without a reload). It
+  re-checks itself when a test enters or leaves the 24-hour window and when
+  a message turns two days unread. No extra Librus request.
+- **`librus_synergia_child_status_changed`** when the level moves (`from`,
+  `to`, `reasons`) - also when it moved while Home Assistant was off, never
+  for the first state. With a **Child status changed** event entity, an
+  automation-editor trigger (filter: new status) and a logbook line.
+
 ## 0.12.64
 
 ### Added

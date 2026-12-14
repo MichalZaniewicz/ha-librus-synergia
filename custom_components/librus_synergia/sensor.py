@@ -18,6 +18,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_point_in_time
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
@@ -52,6 +53,7 @@ from .const import (
     CONF_DESCRIPTIVE_GRADES_ENABLED,
     CONF_EXTRA_CALENDARS,
     CONF_HIDE_EMPTY_SUBJECTS,
+    CONF_STATUS_RULES,
     CONF_STUDENT_NUMBER,
     CONF_SUBJECT_COLORS,
     DEFAULT_ANNOUNCEMENTS_ENABLED,
@@ -60,6 +62,7 @@ from .const import (
     DEFAULT_DESCRIPTIVE_GRADES_ENABLED,
     DEFAULT_HIDE_EMPTY_SUBJECTS,
     DOMAIN,
+    EVENT_CHILD_STATUS_CHANGED,
     STATUS_OPTIONS,
 )
 from .coordinator import (
@@ -82,7 +85,15 @@ from .absence_days import is_late_type_name
 from .catch_up import catch_up
 from .lesson_topics import topic_rows
 from .semester_summary import semester_summary
-from .exam_prep import ExamPrep, exam_prep, topics_as_dicts, week_load
+from .exam_prep import ExamPrep, exam_kind, exam_prep, topics_as_dicts, week_load
+from .binary_sensor import exam_moments
+from .child_status import (
+    STATUS_LEVELS,
+    STATUS_RULES,
+    StatusInputs,
+    StatusResult,
+    evaluate as evaluate_status,
+)
 from .average_history import (
     points_statistic_id,
     statistic_id_prefix,
@@ -447,6 +458,7 @@ async def async_setup_entry(
             LibrusLibraryBooksSensor(coordinator, entry),
             LibrusCancelledLessonsSensor(coordinator, entry),
             LibrusSubjectAttendanceSensor(coordinator, entry),
+            LibrusChildStatusSensor(coordinator, entry),
             LibrusNextLessonSensor(coordinator, entry),
             LibrusCurrentLessonSensor(coordinator, entry),
             LibrusSchoolStartSensor(coordinator, entry),
@@ -1475,6 +1487,165 @@ class LibrusSubjectAttendanceSensor(LibrusSensorBase):
             return None
         today = dt_util.now().date()
         return self._cached("absence_budget", today, lambda: absence_budget(data, today))
+
+
+class LibrusChildStatusSensor(RestoreEntity, LibrusSensorBase):
+    """The student at a glance: `ok`, `attention` or `problem` - the worst
+    level among the reasons in `reasons` (child_status.py has the rules).
+    For a lamp, a dashboard badge or "tell me when something needs a
+    parent". Which rules count is picked under Configure.
+
+    Re-checked on every update, at midnight (date-based rules) and by a
+    timer at the next moment the result can change on its own (a test
+    entering or leaving the 24-hour window, a message turning two days
+    unread). A move between levels fires `librus_synergia_child_status_
+    changed` - also when it happened while Home Assistant was off (the last
+    state is restored), never for the very first state."""
+
+    _attr_translation_key = "child_status"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = list(STATUS_LEVELS)
+    _unrecorded_attributes = frozenset({"reasons"})
+    _unsub_timer: CALLBACK_TYPE | None = None
+    _last_level: str | None = None
+
+    def __init__(self, coordinator: LibrusDataUpdateCoordinator, entry: LibrusConfigEntry) -> None:
+        super().__init__(coordinator, entry, "child_status")
+
+    def _rules(self) -> tuple[str, ...]:
+        picked = self._entry.options.get(CONF_STATUS_RULES)
+        if picked is None:
+            return STATUS_RULES
+        return tuple(r for r in STATUS_RULES if r in picked)
+
+    def _side_state(self) -> Any:
+        # The rules are a live option: switching one re-evaluates at once.
+        return self._rules()
+
+    def _inputs(self, data: LibrusData) -> StatusInputs:
+        today = dt_util.now().date()
+        forecasts = subject_forecasts(
+            data,
+            today,
+            self.coordinator.grade_thresholds,
+            weighted=self.coordinator.weighted_average,
+            owner=self.coordinator.memo_owner,
+            point_thresholds=self.coordinator.point_grade_thresholds,
+        )
+        attendance = LibrusSubjectAttendanceSensor._counted(
+            _subject_attendance(data, self.coordinator.memo_owner)
+        )
+        summary = _attendance_summary(data, self.coordinator.memo_owner)
+        covered = justified_dates(data.justifications)
+        budget = self._cached("absence_budget", today, lambda: absence_budget(data, today))
+        return StatusInputs(
+            grade_risk=[f.subject for f in forecasts if f.at_risk],
+            attendance_at_risk=[
+                name
+                for name, bucket in attendance.items()
+                if bucket["percentage"] < _SUBJECT_ATTENDANCE_RISK_PERCENTAGE
+            ],
+            awaiting_justification=[
+                d for d in summary["unexcused_dates"] if d[:10] not in covered
+            ],
+            absences_left=(
+                {b.subject: b.left for b in budget.subjects if b.held >= MIN_HELD}
+                if budget
+                else {}
+            ),
+            exams=[
+                (
+                    moment,
+                    data.subjects.get(item.subject_id) if item.subject_id is not None else None,
+                    exam_kind(data, item),
+                )
+                for moment, item in exam_moments(data, self.coordinator.memo_owner)
+            ],
+        )
+
+    def _result(self) -> StatusResult | None:
+        data = self.coordinator.data
+        if data is None:
+            return None
+        # State, attributes and the event read it within one write - worked
+        # out once per second.
+        now = dt_util.now().replace(microsecond=0)
+        rules = self._rules()
+        return self._cached(
+            "child_status",
+            (now, rules),
+            lambda: evaluate_status(data, now, self._inputs(data), rules),
+        )
+
+    @property
+    def native_value(self) -> str | None:
+        result = self._result()
+        return result.level if result else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        result = self._result()
+        if result is None:
+            return None
+        language = self.hass.config.language if self.hass else None
+        return {
+            "problems": result.problems,
+            "attentions": result.attentions,
+            "reasons": [r.as_dict(language) for r in result.reasons],
+            "rules": list(self._rules()),
+        }
+
+    async def async_added_to_hass(self) -> None:
+        last = await self.async_get_last_state()
+        if last is not None and last.state in STATUS_LEVELS:
+            self._last_level = last.state
+        await super().async_added_to_hass()
+        self.async_on_remove(self._cancel_timer)
+
+    @callback
+    def _cancel_timer(self) -> None:
+        if self._unsub_timer is not None:
+            self._unsub_timer()
+            self._unsub_timer = None
+
+    @callback
+    def async_write_ha_state(self) -> None:
+        result = self._result()
+        self._arm_timer(result)
+        super().async_write_ha_state()
+        if result is None:
+            return
+        previous, self._last_level = self._last_level, result.level
+        if previous is None or previous == result.level:
+            return
+        data = self.coordinator.data
+        language = self.hass.config.language if self.hass else None
+        self.coordinator.async_fire_event(
+            EVENT_CHILD_STATUS_CHANGED,
+            {
+                "entry_id": self._entry.entry_id,
+                "student": data.me.display_name if data else None,
+                "from": previous,
+                "to": result.level,
+                "problems": result.problems,
+                "attentions": result.attentions,
+                "reasons": [r.as_dict(language) for r in result.reasons],
+            },
+        )
+
+    @callback
+    def _arm_timer(self, result: StatusResult | None) -> None:
+        self._cancel_timer()
+        if self.hass is None or result is None or result.next_change is None:
+            return
+        self._unsub_timer = async_track_point_in_time(
+            self.hass, self._async_timer, result.next_change + timedelta(seconds=1)
+        )
+
+    @callback
+    def _async_timer(self, _now: datetime) -> None:
+        self._unsub_timer = None
+        self.async_write_ha_state()
 
 
 # ----------------------------------------------------------------------

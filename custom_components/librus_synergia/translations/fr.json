@@ -101,6 +101,7 @@
           "hide_empty_subjects": "Masquer les matières sans note",
           "merge_parallel_lessons": "Fusionner les cours ayant lieu en même temps",
           "extra_activities": "Activités hors emploi du temps",
+          "status_rules": "Ce qui compte pour le statut de l'enfant",
           "extra_calendars": "Autres calendriers avec des activités",
           "subject_colors": "Couleurs des matières",
           "calendar_emoji": "Emoji dans les titres du calendrier",
@@ -129,6 +130,7 @@
           "calendar_emoji": "Un emoji devant les entrées des calendriers Emploi du temps et Agenda, par ex. \"📐 Matematyka\" ou \"📝 [Sprawdzian] Chemia: ...\" : plus facile à lire sur un téléphone ou une montre. Également utilisé par l'action Copier vers le calendrier. Les cartes associées affichent le titre sans emoji.",
           "merge_parallel_lessons": "Les cours avec le même début et la même fin (par ex. une matière et Wspomaganie, ou des groupes séparés) apparaissent comme une seule entrée du calendrier Emploi du temps, par ex. \"Edukacja wczesnoszkolna + Wspomaganie\". Un cours annulé et son remplacement restent toujours séparés.",
           "extra_activities": "Affichées dans le calendrier Emploi du temps à côté des cours, avec leurs propres horaires, professeur et salle. Ce sont les listes supplémentaires de la page d'emploi du temps de Synergia : activités supplémentaires, parcours d'apprentissage individualisé (ZŚK) et enseignement individuel (NI). Décochez celles que vous ne voulez pas ; une école qui n'en propose pas n'en affichera simplement aucune.",
+          "status_rules": "Le capteur Statut de l'enfant affiche OK, Attention ou Problème - la pire de ces raisons. Décochez celles qui ne doivent pas compter.",
           "extra_calendars": "Vos calendriers (Local Calendar, Google, ...) avec des activités que Librus ne connaît pas : un club, la garderie, un cours de sport. Leurs événements avec une heure apparaissent dans le calendrier Emploi du temps comme activités hors emploi du temps, donc les cartes associées (emploi du temps de la semaine, cours du jour, demain, heures d'école) les affichent aussi. Les événements sur la journée entière sont ignorés. Ils ne modifient ni Début des cours / Fin des cours ni À l'école, qui suivent les cours. Assist et le résumé hebdomadaire par IA les voient aussi.",
           "subject_colors": "Les cartes associées donnent à chaque matière sa propre couleur, la même dans toutes les cartes. Pour en choisir vous-même, écrivez une matière par ligne : \"Matematyka: #2563eb\" (le nom tel que dans Librus, sans tenir compte de la casse ni des lettres polonaises, et n'importe quelle couleur CSS : #2563eb, teal, rgb(37 99 235)). Laissez vide pour les couleurs automatiques.",
           "smart_polling": "Économise des requêtes quand il ne se passe rien. Les jours d'école entre 06:00 et 22:00, les données sont actualisées à l'intervalle ci-dessus. Un jour sans cours (week-end, vacances), au plus une fois par heure, et la nuit (22:00-06:00), au plus toutes les 3 heures. L'action Actualiser (librus_synergia.refresh) récupère toujours les données immédiatement. Les heures silencieuses ci-dessous, si elles sont activées, restent appliquées.",
@@ -197,6 +199,8 @@
         "changed": "Autre statut"
       }
     },
+    "status_rules": { "options": { "grade_risk": "Risque de 1 (problème)", "subject_attendance": "Présence dans une matière sous 50 % (problème)", "justification_overdue": "Absence non justifiée depuis plus d'une semaine (problème)", "absence_limit": "Plus d'absences possibles dans une matière (problème)", "exam_soon": "Contrôle ou interro dans les 24 h", "justification_due": "Absences à justifier", "low_grade": "Un 1 ou un 2 ces 3 derniers jours", "negative_note": "Remarque négative ces 7 derniers jours", "few_absences_left": "3 absences possibles ou moins dans une matière", "unread_message": "Message non lu depuis plus de 2 jours" } },
+    "child_status_level": { "options": { "ok": "OK", "attention": "Attention", "problem": "Problème" } },
     "forecast_direction": {
       "options": {
         "up": "En hausse",
@@ -369,6 +373,7 @@
       "announcement_event": { "name": "Nouvelle annonce", "state_attributes": { "event_type": { "state": { "new_announcement": "Nouvelle annonce" } } } },
       "message_event": { "name": "Nouveau message", "state_attributes": { "event_type": { "state": { "new_message": "Nouveau message" } } } },
       "message_read_event": { "name": "Message lu", "state_attributes": { "event_type": { "state": { "read": "Lu" } } } },
+      "child_status_event": { "name": "Statut de l'enfant modifié", "state_attributes": { "event_type": { "state": { "ok": "OK", "attention": "Attention", "problem": "Problème" } } } },
       "forecast_event": { "name": "Prévision de note modifiée", "state_attributes": { "event_type": { "state": { "up": "En hausse", "down": "En baisse" } } } },
       "achievement_event": { "name": "Badge débloqué", "state_attributes": { "event_type": { "state": { "unlocked": "Débloqué" } } } }
     },
@@ -392,6 +397,7 @@
       "cancelled_lessons": { "name": "Cours annulés cette année" },
       "justifications": { "name": "Justificatifs d'absence" },
       "point_grades": { "name": "Notes en points" },
+      "child_status": { "name": "Statut de l'enfant", "state": { "ok": "OK", "attention": "Attention", "problem": "Problème" } },
       "status": { "name": "État de la connexion", "state": { "ok": "OK", "degraded": "En partie depuis les données enregistrées", "stale": "Librus ne répond pas", "error": "Erreur" } },
       "last_update": { "name": "Dernière mise à jour réussie" },
       "weekly_summary": { "name": "Résumé hebdomadaire" },
@@ -798,6 +804,7 @@
         }
       }
     },
+    "child_status_changed": { "name": "Statut de l'enfant modifié", "description": "Le statut de l'enfant passe entre OK, Attention et Problème.", "fields": { "to": { "name": "Nouveau statut", "description": "Seulement quand il passe à l'un d'eux. Vide : tout changement." } } },
     "forecast_changed": {
       "name": "Prévision de note modifiée",
       "description": "La note de bulletin prévue pour une matière monte ou baisse.",

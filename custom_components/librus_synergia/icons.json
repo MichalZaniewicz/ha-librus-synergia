@@ -81,6 +81,9 @@
       "announcement_event": {
         "default": "mdi:bullhorn-outline"
       },
+      "child_status_event": {
+        "default": "mdi:shield-account-outline"
+      },
       "forecast_event": {
         "default": "mdi:crystal-ball"
       },
@@ -256,6 +259,14 @@
       "school_trips": {
         "default": "mdi:bus-school"
       },
+      "child_status": {
+        "default": "mdi:shield-account-outline",
+        "state": {
+          "ok": "mdi:shield-check-outline",
+          "attention": "mdi:alert-circle-outline",
+          "problem": "mdi:alert"
+        }
+      },
       "status": {
         "default": "mdi:lan-check",
         "state": {
@@ -398,6 +409,9 @@
     },
     "justification_status": {
       "trigger": "mdi:file-check-outline"
+    },
+    "child_status_changed": {
+      "trigger": "mdi:shield-account-outline"
     },
     "forecast_changed": {
       "trigger": "mdi:crystal-ball"

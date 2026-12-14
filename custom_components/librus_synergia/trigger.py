@@ -36,6 +36,7 @@ from .const import (
     DOMAIN,
     EVENT_ACHIEVEMENT_UNLOCKED,
     EVENT_AGENDA_CHANGED,
+    EVENT_CHILD_STATUS_CHANGED,
     EVENT_FORECAST_CHANGED,
     EVENT_GRADE_CHANGED,
     EVENT_JUSTIFICATION_STATUS,
@@ -186,6 +187,10 @@ def _forecast_filter(data: Mapping[str, Any], options: Mapping[str, Any]) -> boo
     )
 
 
+def _child_status_filter(data: Mapping[str, Any], options: Mapping[str, Any]) -> bool:
+    return _in_list(data.get("to"), options.get("to"))
+
+
 def _library_filter(data: Mapping[str, Any], options: Mapping[str, Any]) -> bool:
     return _in_list(data.get("action"), options.get("action"))
 
@@ -292,6 +297,15 @@ _SPECS: dict[
             vol.Optional("subject"): cv.string,
         },
         _forecast_filter,
+    ),
+    "child_status_changed": (
+        EVENT_CHILD_STATUS_CHANGED,
+        {
+            vol.Optional("to"): vol.All(
+                cv.ensure_list, [vol.In(["ok", "attention", "problem"])]
+            )
+        },
+        _child_status_filter,
     ),
     "new_school_trip": (EVENT_NEW_SCHOOL_TRIP, {}, _no_filter),
     "new_school_document": (EVENT_NEW_SCHOOL_DOCUMENT, {}, _no_filter),

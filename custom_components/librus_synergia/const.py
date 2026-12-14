@@ -158,7 +158,12 @@ MESSAGE_SEND_LIMIT_PER_HOUR = 10
 # 2026-09-06), so a question to Assist would change what Librus shows.
 CONF_ASSIST_FULL_MESSAGES = "assist_full_messages"
 DEFAULT_ASSIST_FULL_MESSAGES = False
-LIVE_OPTIONS = frozenset({CONF_MESSAGE_SENDING_ENABLED, CONF_ASSIST_FULL_MESSAGES})
+# Which rules count towards the Student status sensor (child_status.py) - all by
+# default. Read live: switching one off just re-evaluates the status.
+CONF_STATUS_RULES = "status_rules"
+LIVE_OPTIONS = frozenset(
+    {CONF_MESSAGE_SENDING_ENABLED, CONF_ASSIST_FULL_MESSAGES, CONF_STATUS_RULES}
+)
 
 # Same "skip the fetch, sensor goes unavailable" shape as CONF_MESSAGES_
 # ENABLED above, extended to the other optional (non-core) data groups.
@@ -500,6 +505,9 @@ EVENT_ACHIEVEMENT_UNLOCKED = f"{DOMAIN}_achievement_unlocked"
 # grade vs. the previous poll. Seeded silently on the first sync and again
 # when the basis switches from the first semester to the school year.
 EVENT_FORECAST_CHANGED = f"{DOMAIN}_forecast_changed"
+# The Student status sensor (child_status.py) moved between ok / attention /
+# problem. Not fired for the first state after the integration is added.
+EVENT_CHILD_STATUS_CHANGED = f"{DOMAIN}_child_status_changed"
 
 # Fired after every successful weekly AI summary (see ai_summary.py),
 # carrying the whole result plus labels in the HA language for a report.
