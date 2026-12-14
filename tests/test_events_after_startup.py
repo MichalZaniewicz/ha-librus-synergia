@@ -49,6 +49,7 @@ _NOW = "2026-10-20T12:00:00+00:00"
 # the coordinator, in this order.
 _ANNOUNCED = ["grade 2 (normal)", "grade 3 (point)", "forecast 4->2"]
 _HELD_TYPES = [EVENT_NEW_GRADE, EVENT_NEW_GRADE, EVENT_FORECAST_CHANGED]
+_FOLLOWED = {EVENT_NEW_GRADE, EVENT_FORECAST_CHANGED}
 
 
 @pytest.fixture
@@ -167,9 +168,11 @@ def _after_start_delay(hass: HomeAssistant, freezer) -> None:
 
 
 def _saved_held(hass_storage: dict, entry: MockConfigEntry) -> list[str]:
-    """The event types the entry's saved state still holds."""
+    """The grade and forecast event types the entry's saved state still
+    holds (the 1 also turns the child status to attention - held too, but
+    not what these tests follow)."""
     saved = hass_storage[state_store_key(entry.entry_id)]["data"]
-    return [event["event_type"] for event in saved["held_events"]]
+    return [event["event_type"] for event in saved["held_events"] if event["event_type"] in _FOLLOWED]
 
 
 async def _write_delayed(hass: HomeAssistant, freezer) -> None:
@@ -312,7 +315,7 @@ async def test_removed_before_the_start_announces_nothing(hass, freezer, hass_st
     listeners = _started_listeners(hass)
     _add_new_grades(client)
     await _restart(hass, entry, client)
-    assert len(entry.runtime_data._held_events) == 3
+    assert len([e for e in entry.runtime_data._held_events if e[0] in _FOLLOWED]) == 3
 
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
