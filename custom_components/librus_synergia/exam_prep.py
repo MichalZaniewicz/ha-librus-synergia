@@ -26,6 +26,13 @@ from librus_synergia.models import HomeworkEventData, LibrusData
 # was added on a user's request.
 EXAM_RE = re.compile(r"sprawdzian|praca\s+klasowa|kartków|egzamin|diagnoz|quiz", re.IGNORECASE)
 
+# The narrower set searched in the free-text description: a note about the
+# 8th graders' mock exams ("zamiana sal ze względu na próbne egzaminy
+# 8-klasistów", seen live) or a diagnostic test of another class mentions
+# "egzamin" / "diagnoza" without being a test of this student. Those two
+# count only as a category name.
+TEXT_EXAM_RE = re.compile(r"sprawdzian|praca\s+klasowa|kartków|quiz", re.IGNORECASE)
+
 # A test rarely covers more than this many lessons; a subject with no
 # earlier test this year would otherwise list the whole year so far.
 MAX_TOPICS = 25
@@ -82,7 +89,7 @@ def is_exam(data: LibrusData, item: HomeworkEventData) -> bool:
     category = category_name(data, item)
     if category is not None and EXAM_RE.search(category):
         return True
-    return bool(item.content and EXAM_RE.search(item.content))
+    return bool(item.content and TEXT_EXAM_RE.search(item.content))
 
 
 def missed_lessons(data: LibrusData) -> set[tuple[str, int | None]]:

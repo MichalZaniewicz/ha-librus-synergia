@@ -1362,6 +1362,52 @@ async def test_next_exam_sensor_matches_quiz_keyword(hass) -> None:
     assert state.attributes["subject"] == "Angielski"
 
 
+async def test_exam_word_in_the_description_alone_is_not_a_test(hass) -> None:
+    """A note filed under "Inne" about room changes for the 8th graders'
+    mock exams mentions "egzaminy" but is no test of this student (seen
+    live). In the description only sprawdzian / kartkówka / praca klasowa /
+    quiz count; "egzamin" and "diagnoza" only as a category name."""
+    today = dt_util.now().date()
+    day = (today + timedelta(days=1)).isoformat()
+    client = build_mock_client(
+        async_get_subjects={"Subjects": [{"Id": 100, "Name": "Historia"}]},
+        async_get_homework_categories={
+            "Categories": [{"Id": 9, "Name": "Inne"}, {"Id": 10, "Name": "Egzamin próbny"}]
+        },
+        async_get_homeworks={
+            "HomeWorks": [
+                {
+                    "Id": 1,
+                    "Content": "Zamiana sal ze względu na próbne egzaminy klas ósmych.",
+                    "Date": day,
+                    "Category": {"Id": 9},
+                    "Subject": {"Id": 100},
+                },
+                {
+                    "Id": 2,
+                    "Content": "Diagnoza dla klas szóstych - lekcja w innej sali.",
+                    "Date": day,
+                    "Category": {"Id": 9},
+                    "Subject": {"Id": 100},
+                },
+            ]
+        },
+    )
+    entry = await setup_integration(hass, client)
+
+    assert hass.states.get(_entity_id(hass, entry, "next_exam")).state == "unknown"
+
+    # The same word as the category name still counts.
+    client.async_get_homeworks.return_value = {
+        "HomeWorks": [
+            {"Id": 3, "Content": "Matematyka", "Date": day, "Category": {"Id": 10}, "Subject": {"Id": 100}}
+        ]
+    }
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(_entity_id(hass, entry, "next_exam")).state == day
+
+
 async def test_next_exam_sensor_lists_topics_since_previous_test(hass) -> None:
     """The topics to revise are the subject's lessons held after the
     previous test in that subject and before this one; a missed lesson is

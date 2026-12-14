@@ -20,6 +20,14 @@
   for the first state. With a **Child status changed** event entity, an
   automation-editor trigger (filter: new status) and a logbook line.
 
+### Fixed
+- **A note mentioning "egzamin" no longer counts as a test.** An Agenda entry
+  in a non-test category (e.g. "Inne") was a test whenever its text said
+  egzamin or diagnoza - so "room changes for the 8th graders' mock exams"
+  turned on *Test within 24 hours*, the Next exam sensor and now the Child
+  status. In the text only sprawdzian, kartkówka, praca klasowa and quiz
+  count; egzamin and diagnoza still count as the category name.
+
 ## 0.12.64
 
 ### Added
