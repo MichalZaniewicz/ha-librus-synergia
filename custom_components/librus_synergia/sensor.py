@@ -2613,9 +2613,13 @@ class LibrusNextLessonSensor(_LibrusLessonClockSensor):
         return _lesson_attrs(start, end, day, lesson, self.coordinator.data)
 
 
+NO_LESSON = "none"
+
+
 class LibrusCurrentLessonSensor(_LibrusLessonClockSensor):
-    """The lesson happening right now (`unknown` during breaks / outside
-    school hours). State is the subject name; attributes carry the same
+    """The lesson happening right now. State is the subject name, or
+    `none` (shown as "No lesson") during breaks and outside school hours -
+    `unknown` only while there is no data yet; attributes carry the same
     teacher/classroom/period detail as the Next lesson sensor - including
     `has_parallel_group` (see that class's docstring) - and `end` for a
     countdown."""
@@ -2639,8 +2643,10 @@ class LibrusCurrentLessonSensor(_LibrusLessonClockSensor):
 
     @property
     def native_value(self) -> str | None:
+        if self.coordinator.data is None:
+            return None
         picked = self._pick()
-        return _lesson_subject(picked[3], self.coordinator.data) if picked else None
+        return _lesson_subject(picked[3], self.coordinator.data) if picked else NO_LESSON
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:

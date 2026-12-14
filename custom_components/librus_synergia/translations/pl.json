@@ -409,7 +409,7 @@
       "unexcused_absences": { "name": "Nieusprawiedliwione nieobecności" },
       "subject_attendance": { "name": "Najniższa frekwencja z przedmiotu" },
       "next_lesson": { "name": "Następna lekcja" },
-      "current_lesson": { "name": "Bieżąca lekcja" },
+      "current_lesson": { "name": "Bieżąca lekcja", "state": { "none": "Brak lekcji" } },
       "school_start": { "name": "Początek lekcji" },
       "school_end": { "name": "Koniec lekcji" },
       "school_day_end": { "name": "Koniec dnia w szkole" },

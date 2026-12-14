@@ -409,7 +409,7 @@
       "unexcused_absences": { "name": "Unentschuldigte Fehlzeiten" },
       "subject_attendance": { "name": "Niedrigste Anwesenheit im Fach" },
       "next_lesson": { "name": "Nächste Stunde" },
-      "current_lesson": { "name": "Aktuelle Stunde" },
+      "current_lesson": { "name": "Aktuelle Stunde", "state": { "none": "Keine Stunde" } },
       "school_start": { "name": "Unterrichtsbeginn" },
       "school_end": { "name": "Unterrichtsende" },
       "school_day_end": { "name": "Ende des Schultags" },

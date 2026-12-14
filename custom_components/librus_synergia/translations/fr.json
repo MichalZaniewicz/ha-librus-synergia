@@ -409,7 +409,7 @@
       "unexcused_absences": { "name": "Absences non justifiées" },
       "subject_attendance": { "name": "Plus faible assiduité par matière" },
       "next_lesson": { "name": "Prochain cours" },
-      "current_lesson": { "name": "Cours actuel" },
+      "current_lesson": { "name": "Cours actuel", "state": { "none": "Pas de cours" } },
       "school_start": { "name": "Début des cours" },
       "school_end": { "name": "Fin des cours" },
       "school_day_end": { "name": "Fin de la journée d'école" },

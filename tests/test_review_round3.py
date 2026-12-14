@@ -656,7 +656,7 @@ async def test_lesson_sensors_change_when_a_lesson_starts(hass, freezer) -> None
     next_lesson = _entity_id(hass, entry, "sensor", "next_lesson")
     current = _entity_id(hass, entry, "sensor", "current_lesson")
     assert hass.states.get(next_lesson).state == "Matematyka"
-    assert hass.states.get(current).state == "unknown"
+    assert hass.states.get(current).state == "none"
 
     freezer.tick(timedelta(minutes=11))
     async_fire_time_changed(hass)

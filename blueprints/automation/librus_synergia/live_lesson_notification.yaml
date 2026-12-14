@@ -85,7 +85,7 @@ actions:
               day_start: "{{ as_timestamp(state_attr(school_entity, 'first_lesson_start'), 0) | int }}"
               day_end: "{{ as_timestamp(state_attr(school_entity, 'last_lesson_end'), 0) | int }}"
               now_ts: "{{ as_timestamp(now()) | int }}"
-              in_lesson: "{{ states(current_entity) not in ['unknown', 'unavailable', ''] }}"
+              in_lesson: "{{ states(current_entity) not in ['none', 'unknown', 'unavailable', ''] }}"
               lesson_entity: "{{ current_entity if in_lesson else next_entity }}"
               subject: "{{ states(lesson_entity) }}"
               room_raw: "{{ state_attr(lesson_entity, 'classroom') or '' }}"

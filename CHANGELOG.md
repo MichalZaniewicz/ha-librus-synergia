@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed
+
+- **Current lesson shows "No lesson"** between lessons and outside school
+  hours instead of "Unknown". Its state is `none` then (`unknown` only
+  before the first data) - an automation that checks this sensor for
+  `unknown` should check for `none` too. The Live Lesson blueprint already
+  does (re-import it).
+
 ### Added
 - **Child status, one sensor for "does anything need a parent?".** A new
   **Child status** sensor is OK, Attention or Problem - the worst of its

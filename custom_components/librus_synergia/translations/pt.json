@@ -409,7 +409,7 @@
       "unexcused_absences": { "name": "Faltas injustificadas" },
       "subject_attendance": { "name": "Assiduidade mais baixa por disciplina" },
       "next_lesson": { "name": "Próxima aula" },
-      "current_lesson": { "name": "Aula atual" },
+      "current_lesson": { "name": "Aula atual", "state": { "none": "Sem aula" } },
       "school_start": { "name": "Início das aulas" },
       "school_end": { "name": "Fim das aulas" },
       "school_day_end": { "name": "Fim do dia na escola" },

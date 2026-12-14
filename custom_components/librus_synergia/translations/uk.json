@@ -409,7 +409,7 @@
       "unexcused_absences": { "name": "Відсутності без поважної причини" },
       "subject_attendance": { "name": "Найнижча відвідуваність з предмета" },
       "next_lesson": { "name": "Наступний урок" },
-      "current_lesson": { "name": "Поточний урок" },
+      "current_lesson": { "name": "Поточний урок", "state": { "none": "Немає уроку" } },
       "school_start": { "name": "Початок уроків" },
       "school_end": { "name": "Кінець уроків" },
       "school_day_end": { "name": "Кінець дня в школі" },
